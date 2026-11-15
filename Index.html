@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trợ lý nhận xét học sinh</title>
+<style>
+:root{--bg:#f3f5fb;--card:#fff;--tx:#1c2333;--mut:#667085;--bd:#e3e8f0;--pri:#4f46e5;--pri-tx:#fff;--ok:#047857;--warn:#b45309;--hd:#eef2ff;--sh:0 8px 28px rgba(40,50,110,.09);--h1:#4f46e5;--h2:#0891b2;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--card:#171d2e;--tx:#e8ecf5;--mut:#9aa6bd;--bd:#273049;--pri:#818cf8;--pri-tx:#0b1020;--ok:#4ade80;--warn:#fbbf24;--hd:#1e2640;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1220;--card:#171d2e;--tx:#e8ecf5;--mut:#9aa6bd;--bd:#273049;--pri:#818cf8;--pri-tx:#0b1020;--ok:#4ade80;--warn:#fbbf24;--hd:#1e2640;--sh:none;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1000px;margin:0 auto;padding:14px}
+.hero{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border-radius:20px;padding:26px 22px;margin-bottom:16px;box-shadow:var(--sh)}
+.hero h1{margin:0 0 6px;font-size:26px}.hero p{margin:0;opacity:.92}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.flow span{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
+.n{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 15px;cursor:pointer;transition:transform .08s,box-shadow .15s}
+button:hover,.btn:hover{box-shadow:0 3px 10px rgba(60,70,140,.18)}button:active,.btn:active{transform:scale(.97)}
+button.pri,.btn.pri{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border:0;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{background:var(--hd);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip.cu{border-color:var(--pri)}.chip button{padding:0 6px;border-radius:50%;line-height:20px;font-size:15px}
+.drop{border:2px dashed var(--bd);border-radius:14px;padding:26px;text-align:center;color:var(--mut)}
+.drop.on{border-color:var(--pri);background:var(--hd)}
+.st{margin-top:8px;color:var(--mut);font-size:14px}.st.ok{color:var(--ok)}.st.w{color:var(--warn)}
+.tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 8px}.tabs button{white-space:nowrap;border-radius:99px}
+.tabs button.act{background:var(--pri);color:var(--pri-tx);border-color:var(--pri);font-weight:600}
+.bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
+select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:7px 9px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
+th{background:var(--hd);font-size:13px}td.g{text-align:center;font-weight:700;color:var(--pri)}
+textarea{width:100%;min-height:46px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px;resize:vertical}
+label{display:inline-flex;gap:6px;align-items:center}.hint{font-size:13px;color:var(--mut);margin:2px 0 6px}
+</style>
+</head>
+<body>
+<main>
+<header class="hero"><h1>📝 Trợ lý nhận xét học sinh</h1><p>Tự điền nhận xét theo mức T/H và xuất lại đúng file Excel của bạn.</p>
+<div class="flow"><span>1 · Ngân hàng nhận xét</span><span>2 · Tải danh sách lớp</span><span>3 · Điền &amp; chỉnh sửa</span><span>4 · Xuất Excel</span></div></header>
+
+<section class="card"><h2><span class="n">1</span> Ngân hàng nhận xét</h2>
+<p class="hint">Đã có sẵn các môn bên dưới. Môn khác (Mỹ thuật, Âm nhạc, Tin học…)? Thêm file ngân hàng của môn đó, app lưu lại trong trình duyệt để dùng lâu dài.</p>
+<div id="chips" class="chips"></div>
+<div class="row"><label class="btn pri">＋ Thêm file ngân hàng môn khác<input id="bankFile" type="file" accept=".xlsx" multiple hidden></label><button id="tplBtn">⬇ Tải file mẫu</button></div>
+<div id="bankSt" class="st" aria-live="polite"></div></section>
+
+<section class="card"><h2><span class="n">2</span> Danh sách lớp, môn học</h2>
+<p class="hint">File Excel (.xlsx), mỗi sheet là một môn, có dòng tiêu đề STT, Nhận xét, XL… Tên sheet bắt đầu bằng tên môn (vd: toan_3h36).</p>
+<div id="drop" class="drop">Kéo thả file Excel vào đây hoặc <label class="btn pri" style="margin-left:6px">Chọn file<input id="clsFile" type="file" accept=".xlsx" hidden></label></div>
+<div id="clsSt" class="st" aria-live="polite"></div></section>
+
+<section class="card" id="work" hidden><h2><span class="n">3</span> Điền nhận xét và chỉnh sửa</h2>
+<div class="row"><label><input type="checkbox" id="ow"> Ghi đè nhận xét đã có</label><button class="pri" id="fillCur">Điền sheet này</button><button id="fillAll">Điền tất cả sheet</button></div>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><span id="stats" class="hint"></span><label class="hint">Ngân hàng dùng cho sheet này: <select id="useBank"></select></label></div>
+<div class="tw"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>XL</th><th>Nhận xét</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div id="wkSt" class="st" aria-live="polite"></div></section>
+
+<section class="card" id="exp" hidden><h2><span class="n">4</span> Xuất file Excel</h2>
+<p class="hint">File xuất ra là chính file bạn đã tải lên: giữ nguyên toàn bộ định dạng, chỉ cập nhật cột Nhận xét.</p>
+<div class="row"><button class="pri" id="exBtn">Xuất file Excel</button></div><div id="exSt" class="st" aria-live="polite"></div></section>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+var KEY = "nx_bank_v1";
+var $ = function (s) { return document.querySelector(s); };
+var ALIAS = { tnxh: ["tunhienvaxahoi", "tunhienxahoi"], hoatdongtrainghiem: ["hdtn"], tiengviet: ["tv"], daoduc: ["dd"] };
+var BUILTIN = {"tiengviet": {"name": "Tiếng Việt", "g": {"T": ["Đọc rõ ràng, lưu loát; hiểu nội dung và trả lời tốt câu hỏi về bài đọc.", "Đọc đúng, biết ngắt nghỉ hợp lí và thể hiện tốt giọng đọc.", "Đọc diễn cảm, nắm chắc nội dung và biết liên hệ với thực tế.", "Hiểu nghĩa từ ngữ trong bài và vận dụng tốt khi đặt câu.", "Xác định đúng nhân vật, sự việc và nội dung chính của văn bản.", "Trả lời đầy đủ, chính xác các câu hỏi đọc hiểu.", "Biết tìm ý chính và chia sẻ nội dung bài đọc mạch lạc.", "Viết đúng chính tả, trình bày bài sạch đẹp và rõ ràng.", "Nghe – viết chính xác, biết tự phát hiện và sửa lỗi chính tả.", "Viết câu đúng ngữ pháp, diễn đạt rõ ý và có sáng tạo.", "Biết sử dụng từ ngữ phù hợp để đặt câu theo yêu cầu.", "Vận dụng tốt vốn từ đã học trong nói và viết.", "Viết đoạn văn đủ ý, câu văn liên kết và diễn đạt tự nhiên.", "Biết sắp xếp ý hợp lí khi viết đoạn văn.", "Hoàn thành tốt bài viết, trình bày rõ ràng, có cảm xúc.", "Kể lại sự việc theo trình tự hợp lí, lời kể tự nhiên.", "Biết giới thiệu bản thân và chia sẻ ý kiến tự tin.", "Trao đổi đúng trọng tâm, biết lắng nghe và phản hồi phù hợp.", "Phát biểu rõ ràng, mạnh dạn trình bày suy nghĩ trước lớp.", "Biết dùng lời nói lịch sự trong giao tiếp hằng ngày.", "Nhận biết tốt từ chỉ sự vật, hoạt động và đặc điểm.", "Phân biệt và sử dụng đúng các kiểu câu đã học.", "Nhận biết đúng dấu câu và vận dụng phù hợp khi viết.", "Biết tìm từ đồng nghĩa/gần nghĩa theo yêu cầu bài học.", "Vận dụng kiến thức luyện từ và câu linh hoạt.", "Đọc thơ đúng nhịp, bước đầu thể hiện tốt cảm xúc bài thơ.", "Biết nêu nhận xét về nhân vật và chi tiết trong bài đọc.", "Chủ động đọc thêm và chia sẻ điều thú vị từ sách.", "Hoàn thành tốt các nhiệm vụ đọc, viết, nói và nghe.", "Có tiến bộ nổi bật, tích cực vận dụng kiến thức Tiếng Việt."], "H": ["Đọc đúng nội dung bài; cần luyện thêm để tăng tốc độ đọc.", "Đọc được bài văn, bài thơ; cần chú ý ngắt nghỉ ở dấu câu.", "Nắm được nội dung chính của bài đọc khi có gợi ý.", "Trả lời được câu hỏi đọc hiểu; cần diễn đạt câu trả lời đầy đủ hơn.", "Nhận biết được nhân vật và sự việc chính trong văn bản.", "Hiểu nghĩa một số từ ngữ quen thuộc trong bài học.", "Biết đọc thành tiếng; cần mạnh dạn thể hiện giọng đọc hơn.", "Đọc thơ đúng lời; cần luyện đọc đúng nhịp và diễn cảm hơn.", "Viết đúng phần lớn nội dung nghe – viết; cần chú ý lỗi chính tả.", "Hoàn thành bài viết; cần rèn thêm cách trình bày sạch đẹp.", "Viết được câu theo yêu cầu; cần chú ý sắp xếp từ cho đúng.", "Biết đặt câu đơn giản với từ ngữ đã học.", "Viết được đoạn văn theo gợi ý, cơ bản đủ nội dung.", "Biết nêu một số ý về sự vật, hoạt động theo đề bài.", "Cần bổ sung thêm chi tiết để đoạn văn sinh động hơn.", "Biết kể lại sự việc; cần sắp xếp các ý theo trình tự.", "Trình bày được ý kiến khi được gợi mở, khuyến khích.", "Biết lắng nghe người nói và trả lời câu hỏi đơn giản.", "Cần tự tin hơn khi trao đổi và chia sẻ trước lớp.", "Biết sử dụng lời nói phù hợp trong một số tình huống giao tiếp.", "Nhận biết được từ chỉ sự vật, hoạt động và đặc điểm.", "Thực hiện được bài tập luyện từ và câu theo hướng dẫn.", "Nhận biết được dấu câu đã học; cần chú ý sử dụng khi viết.", "Biết tìm từ theo chủ điểm khi có sự hướng dẫn.", "Vận dụng được kiến thức đã học vào bài tập quen thuộc.", "Hiểu được ý chính của bài thơ và trả lời câu hỏi đơn giản.", "Biết nêu nhận xét ngắn về nhân vật trong bài đọc.", "Hoàn thành các nhiệm vụ học tập môn Tiếng Việt.", "Có cố gắng trong học tập; cần duy trì thói quen đọc sách.", "Đạt yêu cầu môn học; cần luyện đọc, viết thường xuyên để tiến bộ."]}}, "toan": {"name": "Toán", "g": {"T": ["Thực hiện thành thạo các phép tính trong phạm vi đã học.", "Vận dụng tốt bảng nhân, bảng chia để tính nhẩm nhanh và chính xác.", "Đặt tính và tính đúng, trình bày các bước rõ ràng.", "Giải toán có lời văn chính xác, biết lựa chọn phép tính phù hợp.", "Phân tích đề toán tốt và trình bày lời giải đầy đủ.", "Nhận biết và vận dụng linh hoạt các thành phần của phép tính.", "So sánh các số chính xác và giải thích được cách làm.", "Thực hiện tốt các phép tính cộng, trừ có nhớ.", "Vận dụng kiến thức nhân, chia vào giải quyết tình huống thực tế.", "Nhận biết tốt quy luật dãy số và tìm được số thích hợp.", "Đọc, viết và phân tích số chính xác.", "Thực hiện tốt các bài tập về gấp một số lên nhiều lần.", "Giải thành thạo bài toán giảm một số đi nhiều lần.", "Nhận biết và vận dụng đúng mối quan hệ giữa các đơn vị đo.", "Đổi và so sánh các đơn vị đo chính xác.", "Thực hiện tốt các bài toán về đại lượng và đo đại lượng.", "Nhận dạng chính xác các hình đã học.", "Xác định đúng điểm, đoạn thẳng, đường thẳng và góc theo yêu cầu.", "Vận dụng tốt kiến thức hình học để giải bài tập.", "Đọc và phân tích số liệu từ bảng thống kê chính xác.", "Nhận biết được khả năng xảy ra của một sự kiện đơn giản.", "Biết lựa chọn cách giải hợp lí và có lời giải sáng tạo.", "Trình bày bài giải khoa học, rõ ràng và đúng quy trình.", "Kiểm tra lại kết quả và tự phát hiện lỗi sai.", "Hoàn thành nhanh, chính xác các bài tập luyện tập.", "Chủ động tìm nhiều cách giải cho một bài toán.", "Vận dụng kiến thức toán học vào các tình huống gần gũi.", "Có tư duy logic tốt, biết giải thích cách thực hiện.", "Tham gia tích cực các hoạt động thực hành toán học.", "Có tiến bộ rõ rệt, tự tin khi giải quyết nhiệm vụ toán học."], "H": ["Đọc, viết được các số trong phạm vi đã học.", "Thực hiện được phép cộng, trừ theo yêu cầu bài học.", "Biết đặt tính và tính; cần chú ý kiểm tra kết quả.", "Nhớ và vận dụng được một số bảng nhân, bảng chia đã học.", "Thực hiện được phép nhân, chia đơn giản khi có hướng dẫn.", "Biết tính nhẩm các phép tính quen thuộc.", "So sánh được các số; cần chú ý căn cứ vào từng hàng.", "Nhận biết được thành phần của phép cộng và phép trừ.", "Giải được bài toán có lời văn theo hướng dẫn.", "Xác định được phép tính phù hợp với bài toán đơn giản.", "Viết được câu lời giải; cần trình bày bài giải đầy đủ hơn.", "Biết tìm số chưa biết trong phép tính đơn giản.", "Nhận biết được quy luật của dãy số quen thuộc.", "Thực hiện được bài tập về gấp một số lên nhiều lần.", "Giải được bài toán giảm một số đi nhiều lần khi có gợi ý.", "Nhận biết được một số đơn vị đo độ dài, khối lượng.", "Đổi được đơn vị đo quen thuộc theo hướng dẫn.", "Đọc được giờ và xác định thời gian trong tình huống đơn giản.", "Nhận biết được các hình đã học trong thực tế.", "Xác định được điểm và đoạn thẳng theo yêu cầu.", "Thực hiện được bài tập hình học cơ bản.", "Đọc được thông tin đơn giản từ bảng số liệu.", "Biết thu thập và phân loại dữ liệu theo yêu cầu.", "Hoàn thành các bài tập toán học ở mức độ cơ bản.", "Cần rèn thêm kĩ năng tính toán để hạn chế nhầm lẫn.", "Cần đọc kĩ đề bài trước khi lựa chọn phép tính.", "Cần trình bày phép tính và lời giải thẳng hàng, rõ ràng.", "Biết sử dụng kiến thức đã học để giải bài tập quen thuộc.", "Có cố gắng trong giờ học; cần tích cực phát biểu hơn.", "Đạt yêu cầu môn học; cần luyện tập thường xuyên để tính chính xác hơn."]}}, "tnxh": {"name": "TNXH", "g": {"T": ["Nêu được các đặc điểm nổi bật của gia đình và biết chia sẻ trách nhiệm.", "Biết quan tâm, chăm sóc và thể hiện tình cảm với người thân.", "Trình bày tốt những việc cần làm để giữ gìn vệ sinh nhà ở.", "Nhận biết và thực hiện tốt cách giữ an toàn khi ở nhà.", "Nêu được lợi ích của các hoạt động ở trường và tích cực tham gia.", "Biết ứng xử phù hợp, thân thiện với bạn bè và thầy cô.", "Trình bày được một số hoạt động của cộng đồng địa phương.", "Nhận biết tốt các cơ quan và chức năng cơ bản của cơ thể.", "Nêu được những việc cần làm để chăm sóc, bảo vệ cơ quan cơ thể.", "Thực hiện tốt các việc làm giữ vệ sinh cá nhân.", "Biết lựa chọn thức ăn phù hợp để bảo đảm sức khỏe.", "Giải thích được lợi ích của ăn uống đủ chất và vận động hợp lí.", "Nhận biết được một số nguy cơ và biết cách phòng tránh.", "Biết xử lí phù hợp một số tình huống an toàn thường gặp.", "Quan sát, nhận xét và mô tả sự vật, hiện tượng chính xác.", "Biết đặt câu hỏi và tìm hiểu thông tin về môi trường xung quanh.", "Phân biệt được một số đặc điểm của thực vật và động vật.", "Nêu được ích lợi của thực vật, động vật đối với con người.", "Biết chăm sóc cây trồng và bảo vệ vật nuôi.", "Nhận biết được các mùa và một số hiện tượng thời tiết.", "Biết lựa chọn trang phục, hoạt động phù hợp với thời tiết.", "Nêu được một số nét tiêu biểu về địa phương nơi em sống.", "Biết giữ gìn cảnh quan và vệ sinh nơi công cộng.", "Thực hiện tốt quy tắc an toàn khi tham gia giao thông.", "Biết tìm kiếm, chọn lọc thông tin từ tranh ảnh và tư liệu.", "Tham gia tích cực hoạt động khám phá, trải nghiệm thực tế.", "Biết liên hệ kiến thức bài học với cuộc sống hằng ngày.", "Chia sẻ kết quả quan sát rõ ràng, tự tin trước nhóm.", "Có ý thức bảo vệ sức khỏe và môi trường sống.", "Hoàn thành tốt các yêu cầu học tập môn Tự nhiên và Xã hội."], "H": ["Nhận biết được một số thành viên và hoạt động trong gia đình.", "Biết thể hiện tình cảm với người thân bằng những việc làm phù hợp.", "Nêu được một số việc cần làm để giữ nhà ở sạch sẽ.", "Biết thực hiện một số quy tắc an toàn khi ở nhà.", "Kể được một số hoạt động thường ngày ở trường.", "Biết giữ gìn đồ dùng và vệ sinh lớp học.", "Nhận biết được một số hoạt động của cộng đồng địa phương.", "Nêu được tên và chức năng cơ bản của một số bộ phận cơ thể.", "Biết thực hiện các việc làm vệ sinh cá nhân hằng ngày.", "Nhận biết được lợi ích của ăn uống đủ chất.", "Biết lựa chọn một số thực phẩm có lợi cho sức khỏe.", "Nêu được ích lợi của việc tập thể dục thường xuyên.", "Nhận biết được một số tình huống có thể gây mất an toàn.", "Biết cách tìm kiếm sự giúp đỡ khi gặp nguy hiểm.", "Quan sát và mô tả được sự vật quen thuộc theo gợi ý.", "Biết đặt câu hỏi đơn giản về sự vật, hiện tượng xung quanh.", "Nhận biết được một số cây và con vật thường gặp.", "Nêu được ích lợi của một số cây trồng, vật nuôi.", "Biết chăm sóc cây xanh và không làm hại động vật.", "Nhận biết được một số hiện tượng thời tiết thường gặp.", "Biết lựa chọn trang phục phù hợp với thời tiết.", "Kể được một số nét về nơi em đang sống.", "Biết giữ vệ sinh ở nhà, trường học và nơi công cộng.", "Nhận biết được một số quy tắc an toàn giao thông.", "Đọc được thông tin đơn giản từ tranh ảnh trong bài học.", "Tham gia các hoạt động quan sát và khám phá theo hướng dẫn.", "Biết chia sẻ điều quan sát được với bạn bè.", "Vận dụng được kiến thức đã học vào tình huống quen thuộc.", "Có ý thức chăm sóc bản thân; cần chủ động hơn khi tham gia hoạt động.", "Đạt yêu cầu môn học; cần tích cực quan sát và chia sẻ ý kiến hơn."]}}, "daoduc": {"name": "Đạo đức", "g": {"T": ["Biết yêu thương, quan tâm và giúp đỡ ông bà, cha mẹ.", "Thực hiện tốt bổn phận của bản thân đối với gia đình.", "Lễ phép, kính trọng thầy cô và người lớn tuổi.", "Biết tôn trọng, đoàn kết và giúp đỡ bạn bè.", "Thực hiện tốt nội quy trường, lớp và nơi công cộng.", "Biết giữ lời hứa và có trách nhiệm với lời nói của mình.", "Trung thực trong học tập và sinh hoạt hằng ngày.", "Biết nhận lỗi, sửa lỗi và rút kinh nghiệm khi mắc lỗi.", "Chăm chỉ học tập, tự giác hoàn thành nhiệm vụ được giao.", "Biết bảo quản đồ dùng cá nhân và tài sản chung.", "Thể hiện sự cảm thông, chia sẻ với người gặp khó khăn.", "Biết nói lời cảm ơn, xin lỗi đúng lúc, đúng hoàn cảnh.", "Ứng xử lịch sự, phù hợp trong giao tiếp hằng ngày.", "Biết tôn trọng sự khác biệt của mọi người.", "Nhận biết và thực hiện tốt quyền, bổn phận phù hợp lứa tuổi.", "Biết tự giác thực hiện những việc vừa sức để chăm sóc bản thân.", "Có ý thức giữ gìn vệ sinh cá nhân và môi trường.", "Biết bảo vệ của công, không sử dụng đồ của người khác khi chưa xin phép.", "Nhận biết tình huống nguy hiểm và lựa chọn cách ứng xử phù hợp.", "Biết tìm kiếm sự hỗ trợ từ người đáng tin cậy khi cần thiết.", "Thực hiện tốt quy tắc an toàn khi tham gia giao thông.", "Biết tiết kiệm điện, nước và các nguồn tài nguyên.", "Yêu quý thiên nhiên, có hành động thiết thực bảo vệ môi trường.", "Biết chia sẻ công việc và hợp tác với các thành viên trong nhóm.", "Mạnh dạn bày tỏ ý kiến, biết lắng nghe và tôn trọng bạn.", "Phân biệt được hành vi đúng, sai trong tình huống quen thuộc.", "Biết lựa chọn cách giải quyết phù hợp khi có mâu thuẫn.", "Chủ động tham gia các hoạt động nhân ái, vì cộng đồng.", "Có ý thức tự điều chỉnh hành vi theo chuẩn mực đã học.", "Thể hiện tốt các hành vi, thái độ phù hợp với nội dung môn học."], "H": ["Biết yêu thương và quan tâm đến những người thân trong gia đình.", "Thực hiện được một số việc vừa sức để giúp đỡ gia đình.", "Biết lễ phép với thầy cô và người lớn tuổi.", "Biết đoàn kết, chơi hòa thuận với bạn bè.", "Thực hiện được các quy định cơ bản của lớp học.", "Biết giữ lời hứa trong những việc phù hợp với khả năng.", "Nhận biết được hành vi trung thực trong học tập.", "Biết nhận lỗi khi được nhắc nhở và hướng dẫn sửa lỗi.", "Hoàn thành nhiệm vụ học tập khi được giao.", "Biết giữ gìn đồ dùng cá nhân và tài sản chung.", "Biết chia sẻ với bạn khi bạn gặp khó khăn.", "Biết nói lời cảm ơn và xin lỗi trong tình huống phù hợp.", "Nhận biết được cách giao tiếp lịch sự, lễ phép.", "Biết tôn trọng ý kiến của bạn trong hoạt động chung.", "Nhận biết được một số quyền và bổn phận của trẻ em.", "Biết tự thực hiện một số việc chăm sóc bản thân.", "Biết giữ vệ sinh cá nhân và nơi học tập.", "Biết xin phép trước khi sử dụng đồ dùng của người khác.", "Nhận biết được một số tình huống không an toàn.", "Biết tìm người lớn giúp đỡ khi gặp khó khăn.", "Thực hiện được một số quy tắc an toàn giao thông.", "Biết thực hành tiết kiệm điện, nước trong sinh hoạt.", "Biết bỏ rác đúng nơi quy định và giữ gìn môi trường.", "Tham gia hoạt động nhóm và thực hiện nhiệm vụ được phân công.", "Biết lắng nghe ý kiến của bạn và chia sẻ suy nghĩ của mình.", "Phân biệt được một số hành vi đúng và chưa đúng.", "Biết lựa chọn cách ứng xử phù hợp trong tình huống quen thuộc.", "Tham gia các hoạt động giúp đỡ bạn bè theo khả năng.", "Cần chủ động hơn trong việc tự giác thực hiện nội quy.", "Đạt yêu cầu môn học; cần thực hành thường xuyên các hành vi đã học."]}}, "hoatdongtrainghiem": {"name": "Hoạt động trải nghiệm", "g": {"T": ["Chủ động tham gia các hoạt động tập thể và hoàn thành tốt nhiệm vụ.", "Biết giới thiệu bản thân tự tin, rõ ràng trước tập thể.", "Nhận biết điểm mạnh, sở thích và khả năng của bản thân.", "Biết điều chỉnh cảm xúc và ứng xử phù hợp trong các tình huống.", "Thực hiện tốt nền nếp sinh hoạt và học tập hằng ngày.", "Biết lập kế hoạch và thực hiện công việc cá nhân hiệu quả.", "Chủ động sắp xếp, giữ gìn góc học tập và đồ dùng cá nhân.", "Biết tự chăm sóc bản thân và bảo đảm an toàn trong sinh hoạt.", "Thể hiện trách nhiệm khi thực hiện nhiệm vụ được giao.", "Biết hợp tác, phân công và hỗ trợ bạn trong hoạt động nhóm.", "Mạnh dạn chia sẻ ý tưởng và trình bày kết quả hoạt động.", "Biết lắng nghe, tôn trọng và phản hồi tích cực với bạn.", "Tham gia tích cực các hoạt động xây dựng tập thể lớp.", "Biết thể hiện tình cảm, sự quan tâm với người thân.", "Chủ động tham gia việc nhà phù hợp với lứa tuổi.", "Biết ứng xử thân thiện, hòa đồng với mọi người.", "Thực hiện tốt hành vi văn minh nơi công cộng.", "Biết giữ gìn trường lớp xanh, sạch, đẹp.", "Tham gia tích cực hoạt động bảo vệ môi trường.", "Biết thực hành tiết kiệm trong sinh hoạt hằng ngày.", "Nhận biết một số nghề nghiệp và trân trọng người lao động.", "Biết tìm hiểu nghề nghiệp qua quan sát và trải nghiệm.", "Thể hiện sự khéo léo, sáng tạo khi tham gia hoạt động thủ công.", "Biết lựa chọn và tham gia hoạt động phù hợp với sở thích.", "Chủ động khám phá, đặt câu hỏi và tìm hiểu môi trường xung quanh.", "Biết vận dụng điều đã trải nghiệm vào cuộc sống hằng ngày.", "Hoàn thành tốt sản phẩm và chia sẻ được ý nghĩa hoạt động.", "Biết tự đánh giá kết quả và đề xuất cách cải thiện.", "Thể hiện tinh thần trách nhiệm, đoàn kết trong hoạt động chung.", "Có nhiều tiến bộ, tích cực và tự tin trong các hoạt động trải nghiệm."], "H": ["Tham gia các hoạt động tập thể theo hướng dẫn của giáo viên.", "Biết giới thiệu một số thông tin cơ bản về bản thân.", "Nhận biết được sở thích và một số khả năng của mình.", "Biết thể hiện cảm xúc trong những tình huống quen thuộc.", "Thực hiện được nền nếp học tập và sinh hoạt ở lớp.", "Biết thực hiện công việc cá nhân theo kế hoạch đơn giản.", "Biết sắp xếp đồ dùng học tập khi được nhắc nhở.", "Thực hiện được một số việc tự chăm sóc bản thân.", "Hoàn thành nhiệm vụ được giao trong hoạt động chung.", "Biết phối hợp với bạn khi tham gia hoạt động nhóm.", "Trình bày được kết quả hoạt động khi có gợi ý.", "Biết lắng nghe và trao đổi với bạn trong nhóm.", "Tham gia các hoạt động xây dựng tập thể lớp.", "Biết thể hiện tình cảm với người thân bằng việc làm phù hợp.", "Thực hiện được một số việc nhà vừa sức.", "Biết chào hỏi và giao tiếp thân thiện với mọi người.", "Nhận biết được hành vi văn minh ở nơi công cộng.", "Biết giữ gìn vệ sinh lớp học và khu vực sinh hoạt.", "Tham gia hoạt động chăm sóc cây xanh, bảo vệ môi trường.", "Biết thực hành tiết kiệm điện, nước khi được nhắc nhở.", "Kể được tên một số nghề nghiệp quen thuộc.", "Biết trân trọng công việc của người lao động.", "Hoàn thành sản phẩm trải nghiệm theo yêu cầu.", "Tham gia hoạt động phù hợp với sở thích và khả năng.", "Biết quan sát và nêu nhận xét về môi trường xung quanh.", "Chia sẻ được điều học hỏi sau hoạt động trải nghiệm.", "Thực hiện được nhiệm vụ theo sự phân công của nhóm.", "Biết nhận xét kết quả hoạt động của bản thân khi được gợi ý.", "Cần mạnh dạn, tự tin hơn khi tham gia hoạt động tập thể.", "Đạt yêu cầu hoạt động; cần chủ động và tích cực trải nghiệm hơn."]}}};
+var bank = {}, sessionBank = null, sheets = [], cur = 0, fname = "lop.xlsx", srcBuf = null;
+
+function norm(s) {
+  return String(s).toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]/g, "");
+}
+function say(sel, msg, cls) { var e = $(sel); e.textContent = msg; e.className = "st" + (cls ? " " + cls : ""); }
+function readWb(file, cb) {
+  var r = new FileReader();
+  r.onload = function () {
+    try { cb(XLSX.read(new Uint8Array(r.result), { type: "array" }), null, r.result); }
+    catch (e) { cb(null, e); }
+  };
+  r.readAsArrayBuffer(file);
+}
+
+/* ---------- Ngân hàng nhận xét ---------- */
+function parseBank(wb) {
+  var out = {};
+  wb.SheetNames.forEach(function (n) {
+    var rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: "" });
+    if (!rows.length || norm(rows[0][0]) !== "manhanxet") return;
+    var g = {};
+    rows.slice(1).forEach(function (r) {
+      var t = String(r[1]).trim(), k = String(r[2]).trim().toUpperCase();
+      if (t && k) (g[k] = g[k] || []).push(t);
+    });
+    out[norm(n)] = { name: n, g: g };
+  });
+  return out;
+}
+function allBank() { return Object.assign({}, BUILTIN, bank, sessionBank || {}); }
+function saveBank() { try { localStorage.setItem(KEY, JSON.stringify(bank)); } catch (x) {} }
+function rematch(all) {
+  sheets.forEach(function (s) { if (all || !s.tpl) s.tpl = matchTpl(s.name); });
+  if (sheets.length) render();
+}
+function chips() {
+  var c = $("#chips"), ab = allBank(); c.textContent = "";
+  Object.keys(ab).forEach(function (k) {
+    var b = ab[k], el = document.createElement("span");
+    el.className = "chip" + (bank[k] ? " cu" : "");
+    el.textContent = b.name + " · T" + (b.g.T || []).length + " · H" + (b.g.H || []).length;
+    if (bank[k]) {
+      var x = document.createElement("button");
+      x.textContent = "×"; x.title = "Xóa ngân hàng này";
+      x.onclick = function () { delete bank[k]; saveBank(); chips(); rematch(true); };
+      el.appendChild(x);
+    }
+    c.appendChild(el);
+  });
+}
+$("#bankFile").onchange = function (e) {
+  var files = Array.prototype.slice.call(e.target.files), added = [], pending = files.length;
+  if (!pending) return;
+  files.forEach(function (f) {
+    readWb(f, function (wb) {
+      if (wb) { var b = parseBank(wb); Object.keys(b).forEach(function (k) { bank[k] = b[k]; added.push(b[k].name); }); }
+      if (--pending === 0) {
+        saveBank(); chips(); rematch(false); e.target.value = "";
+        if (added.length) say("#bankSt", "Đã thêm ngân hàng: " + added.join(", ") + ". Bộ này được lưu trong trình duyệt.", "ok");
+        else say("#bankSt", "Không thấy sheet mẫu nào (A1 phải là “Mã nhận xét”). Bấm “Tải file mẫu” để xem cách làm.", "w");
+      }
+    });
+  });
+};
+async function saveBlob(name, blob) {
+  var dl = null;
+  try { dl = window.claude && await window.claude.use("downloads"); } catch (e) { dl = null; }
+  if (dl) return dl.save({ filename: name, data: blob });
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click();
+}
+$("#tplBtn").onclick = function () {
+  var w = XLSX.utils.book_new(), ws = XLSX.utils.aoa_to_sheet([["Mã nhận xét", "Lời nhận xét mẫu", "Xếp loại"],
+    ["MT01", "Nhập lời nhận xét cho mức T", "T"], ["MT02", "Nhập lời nhận xét cho mức H", "H"]]);
+  ws["!cols"] = [{ wch: 14 }, { wch: 80 }, { wch: 10 }];
+  XLSX.utils.book_append_sheet(w, ws, "Mỹ thuật");
+  saveBlob("mau_ngan_hang_nhan_xet.xlsx", new Blob([XLSX.write(w, { bookType: "xlsx", type: "array" })], { type: "application/octet-stream" })).catch(function () {});
+};
+function loadSaved() {
+  try { var s = localStorage.getItem(KEY); if (s) bank = JSON.parse(s); } catch (e) { bank = {}; }
+  chips();
+}
+
+/* ---------- Danh sách lớp ---------- */
+function detect(ws) {
+  var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
+  for (var r = 0; r < Math.min(rows.length, 25); r++) {
+    if (String(rows[r][0]).trim().toUpperCase() !== "STT") continue;
+    var c = -1, g = -1;
+    rows[r].forEach(function (v, i) {
+      var t = norm(v);
+      if (t === "nhanxet") c = i;
+      if (t.indexOf("xl") === 0 && g < 0) g = i;
+    });
+    var rg = XLSX.utils.decode_range(ws["!ref"] || "A1");
+    if (c >= 0 && g >= 0) return { rows: rows, hdr: r, cc: c, gc: g, ro: rg.s.r, co: rg.s.c };
+  }
+  return null;
+}
+function matchTpl(name) {
+  var b = allBank();
+  var s = norm(name), best = null, bl = 0;
+  Object.keys(b).forEach(function (k) {
+    [k].concat(ALIAS[k] || []).forEach(function (n) {
+      if (n && s.indexOf(n) === 0 && n.length > bl) { best = b[k]; bl = n.length; }
+    });
+  });
+  return best;
+}
+function loadClass(file) {
+  fname = file.name;
+  readWb(file, function (wb, err, buf) {
+    srcBuf = buf;
+    if (!wb) return say("#clsSt", "Không đọc được file Excel.", "w");
+    var inner = parseBank(wb);
+    sessionBank = Object.keys(inner).length ? inner : null; chips();
+    sheets = [];
+    wb.SheetNames.forEach(function (n) {
+      var d = detect(wb.Sheets[n]);
+      if (d) sheets.push({ name: n, ws: wb.Sheets[n], d: d, tpl: null });
+    });
+    sheets.forEach(function (s) {
+      s.tpl = matchTpl(s.name); s.orig = {};
+      students(s).forEach(function (r) { s.orig[r] = getC(s, r); });
+    });
+    cur = 0;
+    if (!sheets.length) { $("#work").hidden = true; $("#exp").hidden = true; return say("#clsSt", "Không thấy sheet bảng điểm nào (cần dòng tiêu đề STT, Nhận xét, XL…).", "w"); }
+    var miss = sheets.filter(function (s) { return !s.tpl; }).map(function (s) { return s.name; });
+    say("#clsSt", "Đã đọc " + sheets.length + " sheet bảng điểm." + (sessionBank ? " Dùng ngân hàng nhận xét có sẵn trong file này." : "") +
+      (miss.length ? " Chưa ghép được mẫu cho: " + miss.join(", ") + "." : ""), miss.length ? "w" : "ok");
+    $("#work").hidden = false; $("#exp").hidden = false;
+    render();
+  });
+}
+$("#clsFile").onchange = function (e) { if (e.target.files[0]) loadClass(e.target.files[0]); };
+var drop = $("#drop");
+["dragover", "dragenter"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("on"); }); });
+["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("on"); }); });
+drop.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) loadClass(e.dataTransfer.files[0]); });
+
+/* ---------- Điền nhận xét ---------- */
+function shuffle(a) {
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function students(s) {
+  var out = [];
+  for (var r = s.d.hdr + 1; r < s.d.rows.length; r++) {
+    var x = s.d.rows[r];
+    if (String(x[0]).trim() === "" && String(x[1]).trim() === "") continue;
+    out.push(r);
+  }
+  return out;
+}
+function getC(s, r) { return String(s.d.rows[r][s.d.cc] || ""); }
+function setC(s, r, text) {
+  s.d.rows[r][s.d.cc] = text;
+  var addr = XLSX.utils.encode_cell({ r: r, c: s.d.cc });
+  s.ws[addr] = { t: "s", v: text };
+  var rg = XLSX.utils.decode_range(s.ws["!ref"] || "A1");
+  if (r > rg.e.r) rg.e.r = r;
+  if (s.d.cc > rg.e.c) rg.e.c = s.d.cc;
+  s.ws["!ref"] = XLSX.utils.encode_range(rg);
+}
+function grade(s, r) { return String(s.d.rows[r][s.d.gc] || "").trim().toUpperCase(); }
+function picker(pool, used, avoid) {
+  var q = shuffle(pool.filter(function (t) { return !used[t] && t !== avoid; }));
+  return function () {
+    if (!q.length) q = shuffle(pool.filter(function (t) { return t !== avoid; }));
+    if (!q.length) q = pool.slice();
+    return q.pop();
+  };
+}
+function fill(s, overwrite, onlyRow) {
+  var res = { n: 0, noTpl: 0, kept: 0 };
+  if (!s.tpl) return res;
+  var used = {}, pk = {}, rows = students(s);
+  rows.forEach(function (r) { var c = getC(s, r).trim(); if (c) used[c] = true; });
+  rows.forEach(function (r) {
+    if (onlyRow !== undefined && r !== onlyRow) return;
+    var cu = getC(s, r).trim();
+    if (cu && !overwrite) { res.kept++; return; }
+    var g = grade(s, r), pool = s.tpl.g[g];
+    if (!pool || !pool.length) { res.noTpl++; return; }
+    if (cu) delete used[cu];
+    var p = picker(pool, used, onlyRow !== undefined ? cu : "");
+    var t = p();
+    setC(s, r, t); used[t] = true; res.n++;
+  });
+  return res;
+}
+function report(list, title) {
+  var n = 0, no = 0, kept = 0;
+  list.forEach(function (x) { n += x.n; no += x.noTpl; kept += x.kept; });
+  say("#wkSt", title + ": đã điền " + n + " học sinh" + (kept ? ", giữ nguyên " + kept + " ô đã có" : "") + (no ? ", " + no + " em không có mẫu cho xếp loại" : "") + ".", "ok");
+}
+$("#fillCur").onclick = function () {
+  var s = sheets[cur];
+  if (!s.tpl) return say("#wkSt", "Sheet này chưa ghép được ngân hàng nhận xét.", "w");
+  report([fill(s, $("#ow").checked)], s.name); render();
+};
+$("#fillAll").onclick = function () {
+  report(sheets.map(function (s) { return fill(s, $("#ow").checked); }), "Tất cả sheet"); render();
+};
+
+/* ---------- Giao diện bảng ---------- */
+function render() {
+  var tabs = $("#tabs"); tabs.textContent = "";
+  sheets.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.textContent = s.name + (s.tpl ? "" : " ⚠");
+    if (i === cur) b.className = "act";
+    b.onclick = function () { cur = i; render(); };
+    tabs.appendChild(b);
+  });
+  var s = sheets[cur], tb = $("#tb"); tb.textContent = "";
+  var sel = $("#useBank"), ab = allBank(), o0 = document.createElement("option");
+  sel.textContent = ""; o0.value = ""; o0.textContent = "— chưa chọn —"; sel.appendChild(o0);
+  Object.keys(ab).forEach(function (k) {
+    var o = document.createElement("option"); o.value = k; o.textContent = ab[k].name; if (s.tpl === ab[k]) o.selected = true; sel.appendChild(o);
+  });
+  sel.onchange = function () { s.tpl = sel.value ? allBank()[sel.value] : null; render(); };
+  var rs = students(s), nt = 0, nh = 0, nd = 0;
+  rs.forEach(function (r) { var g = grade(s, r); if (g === "T") nt++; if (g === "H") nh++; if (getC(s, r).trim()) nd++; });
+  $("#stats").textContent = "Tổng " + rs.length + " học sinh · T: " + nt + " · H: " + nh + " · đã có nhận xét: " + nd;
+  students(s).forEach(function (r) {
+    var x = s.d.rows[r], tr = document.createElement("tr");
+    var c1 = document.createElement("td"); c1.textContent = x[0];
+    var c2 = document.createElement("td"); c2.textContent = (String(x[2]) + " " + String(x[3])).trim();
+    var c3 = document.createElement("td"); c3.className = "g"; c3.textContent = grade(s, r);
+    var c4 = document.createElement("td"), ta = document.createElement("textarea");
+    ta.value = getC(s, r); ta.rows = 2;
+    ta.oninput = function () { setC(s, r, ta.value); };
+    c4.appendChild(ta);
+    var c5 = document.createElement("td"), rb = document.createElement("button");
+    rb.textContent = "🔄"; rb.title = "Đổi câu khác";
+    rb.onclick = function () { fill(s, true, r); render(); };
+    c5.appendChild(rb);
+    [c1, c2, c3, c4, c5].forEach(function (c) { tr.appendChild(c); });
+    tb.appendChild(tr);
+  });
+}
+
+function colNum(L){var n=0;for(var i=0;i<L.length;i++)n=n*26+L.charCodeAt(i)-64;return n;}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function patchSheet(xml, edits){
+  var done=0, fail=0;
+  Object.keys(edits).forEach(function(rn){
+    var e=edits[rn], ref=e.col+rn;
+    var m=new RegExp('<row\\b[^>]*?\\br="'+rn+'"[^>]*?(?:/>|>[\\s\\S]*?</row>)').exec(xml);
+    if(!m){fail++;return;}
+    var row=m[0], cm=new RegExp('<c\\b[^>]*?\\br="'+ref+'"[^>]*?(?:/>|>[\\s\\S]*?</c>)').exec(row);
+    var sm=cm?/\bs="(\d+)"/.exec(cm[0].match(/^<c\b[^>]*>/)[0]):null;
+    var nc='<c r="'+ref+'"'+(sm?' s="'+sm[1]+'"':'')+(e.text?' t="inlineStr"><is><t xml:space="preserve">'+esc(e.text)+'</t></is></c>':'/>');
+    var nr;
+    if(cm){nr=row.slice(0,cm.index)+nc+row.slice(cm.index+cm[0].length);}
+    else{
+      var target=colNum(e.col), re=/<c\b[^>]*?\br="([A-Z]+)\d+"/g, x, at=-1;
+      while((x=re.exec(row))){ if(colNum(x[1])>target){at=x.index;break;} }
+      if(row.slice(-2)==="/>"&&!/<\/row>$/.test(row)){nr=row.slice(0,-2)+">"+nc+"</row>";}
+      else if(at>=0){nr=row.slice(0,at)+nc+row.slice(at);}
+      else{nr=row.slice(0,row.lastIndexOf("</row>"))+nc+"</row>";}
+    }
+    xml=xml.slice(0,m.index)+nr+xml.slice(m.index+row.length);
+    done++;
+  });
+  return {xml:xml,done:done,fail:fail};
+}
+
+function unesc(s) {
+  return s.replace(/&#x([0-9a-f]+);/gi, function (_, x) { return String.fromCharCode(parseInt(x, 16)); })
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(+d); })
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+}
+/* Xuất Excel: chỉ thay đúng các ô Nhận xét trong XML gốc, mọi thứ khác giữ nguyên byte */
+async function buildXlsx() {
+  var zip = await JSZip.loadAsync(srcBuf);
+  var wbx = await zip.file("xl/workbook.xml").async("string");
+  var rels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
+  var rel = {}, path = {}, m, re = /<Relationship\b[^>]*>/g;
+  while ((m = re.exec(rels))) {
+    var i1 = /\bId="([^"]*)"/.exec(m[0]), t1 = /\bTarget="([^"]*)"/.exec(m[0]);
+    if (i1 && t1) rel[i1[1]] = t1[1];
+  }
+  re = /<sheet\b[^>]*>/g;
+  while ((m = re.exec(wbx))) {
+    var nm = /\bname="([^"]*)"/.exec(m[0]), ri = /\br:id="([^"]*)"/.exec(m[0]);
+    var tg = ri && rel[ri[1]];
+    if (nm && tg) path[unesc(nm[1])] = tg.charAt(0) === "/" ? tg.slice(1) : "xl/" + tg;
+  }
+  var total = 0, ok = 0;
+  for (var k = 0; k < sheets.length; k++) {
+    var s = sheets[k], p = path[s.name], edits = {}, n = 0;
+    students(s).forEach(function (r) {
+      var text = getC(s, r);
+      if (text === (s.orig[r] || "")) return;
+      edits[r + s.d.ro + 1] = { col: XLSX.utils.encode_col(s.d.cc + s.d.co), text: text }; n++;
+    });
+    if (!n) continue;
+    total += n;
+    if (!p || !zip.file(p)) continue;
+    var res = patchSheet(await zip.file(p).async("string"), edits);
+    ok += res.done;
+    if (res.done) zip.file(p, res.xml);
+  }
+  if (total && !ok) throw new Error("no cells patched");
+  return zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+
+$("#exBtn").onclick = async function () {
+  try {
+    var buf = await buildXlsx();
+    var name = fname.replace(/\.(xlsx|xls)$/i, "") + "_co_nhan_xet.xlsx";
+    var dl = null;
+    try { dl = window.claude && await window.claude.use("downloads"); } catch (e) { dl = null; }
+    if (dl) {
+      await dl.save({ filename: name, data: buf });
+      say("#exSt", "Đã xuất file: " + name, "ok");
+    } else {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(buf); a.download = name; a.click();
+      say("#exSt", "Đã gửi lệnh tải file: " + name, "ok");
+    }
+  } catch (e) {
+    say("#exSt", e && e.code === "declined" ? "Bạn đã huỷ việc lưu file." : "Không xuất được file, vui lòng thử lại.", "w");
+  }
+};
+
+loadSaved();
+</script>
+</body>
+</html>
