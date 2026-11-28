@@ -1,7 +1,7 @@
 /*! xuat-nlpc.js
- * - Tự chọn lời nhận xét từ ngân hàng cho nhận xét chung + từng tiêu chí (mức T / Đ)
- * - Có nút đổi nhanh (↻) bên cạnh từng ô nhận xét
- * - Hỗ trợ gộp chung vào 1 khung 2 tab với phần Nhận xét môn học (mountUnified)
+ * - Đọc "Sổ điểm tổng kết" (mẫu 2, đã có T/Đ) → tự chọn lời nhận xét từ NGÂN HÀNG
+ * - Hiển thị và xuất đầy đủ lời nhận xét cho cả 3 nhóm chung và tất cả các tiêu chí thành phần
+ * - Giữ nguyên cấu trúc file mẫu 3 (templates/mau3_nhan_xet_nlpc.xlsx)
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -9,6 +9,7 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  /* ===================== 1. KHAI BÁO TIÊU CHÍ ===================== */
   const CRITERIA = [
     { key: 'tuchu',     group: 'nl', label: 'Tự chủ & tự học',     names: ['tự chủ và tự học'] },
     { key: 'giaotiep',  group: 'nl', label: 'Giao tiếp & hợp tác', names: ['giao tiếp và hợp tác'] },
@@ -33,69 +34,191 @@
     pc: { label: 'Phẩm chất',        bank: 'Nhận xét chung về phẩm chất',    header: 'nhận xét về phẩm chất' }
   };
 
+  // Ngân hàng lời nhận xét chi tiết cho TỪNG TIÊU CHÍ theo mức T và Đ
   const CRITERION_BANK = {
     tuchu: {
-      T: ['Chủ động tự học, tự giác hoàn thành nhiệm vụ.', 'Biết tự quản lý việc học, làm bài nghiêm túc.', 'Tự giác ôn bài và chủ động tìm hiểu kiến thức mới.'],
-      Đ: ['Cần chủ động hơn khi tự học và chuẩn bị bài.', 'Đôi lúc còn chờ nhắc nhở khi thực hiện nhiệm vụ.']
+      T: [
+        'Chủ động tự học, tự giác hoàn thành nhiệm vụ.',
+        'Biết tự quản lý việc học, làm bài nghiêm túc.',
+        'Tự giác ôn bài và chủ động tìm hiểu kiến thức mới.'
+      ],
+      Đ: [
+        'Cần chủ động hơn khi tự học và chuẩn bị bài.',
+        'Đôi lúc còn chờ nhắc nhở khi thực hiện nhiệm vụ.',
+        'Biết làm bài theo hướng dẫn, cần rèn thêm tính tự giác.'
+      ]
     },
     giaotiep: {
-      T: ['Giao tiếp tự tin, hợp tác tốt với bạn trong nhóm.', 'Biết lắng nghe và trao đổi ý kiến rõ ràng.', 'Trao đổi mạch lạc, phối hợp nhịp nhàng khi làm việc nhóm.'],
-      Đ: ['Hợp tác được với bạn nhưng cần mạnh dạn phát biểu hơn.', 'Giao tiếp còn hơi rụt rè trong hoạt động nhóm.']
+      T: [
+        'Giao tiếp tự tin, hợp tác tốt với bạn trong nhóm.',
+        'Biết lắng nghe và trao đổi ý kiến rõ ràng.',
+        'Trao đổi mạch lạc, phối hợp nhịp nhàng khi làm việc nhóm.'
+      ],
+      Đ: [
+        'Hợp tác được với bạn nhưng cần mạnh dạn phát biểu hơn.',
+        'Giao tiếp còn hơi rụt rè trong hoạt động nhóm.',
+        'Cần chú ý lắng nghe và chia sẻ ý kiến nhiều hơn.'
+      ]
     },
     gqvd: {
-      T: ['Biết tìm cách giải quyết vấn đề linh hoạt, sáng tạo.', 'Có ý tưởng hay và vận dụng kiến thức tốt.', 'Nhận diện vấn đề nhanh và đề xuất cách làm hợp lí.'],
-      Đ: ['Giải quyết được vấn đề cơ bản, cần sáng tạo thêm.', 'Cần linh hoạt hơn khi gặp tình huống mới.']
+      T: [
+        'Biết tìm cách giải quyết vấn đề linh hoạt, sáng tạo.',
+        'Có ý tưởng hay và vận dụng kiến thức tốt.',
+        'Nhận diện vấn đề nhanh và đề xuất cách làm hợp lí.'
+      ],
+      Đ: [
+        'Giải quyết được vấn đề cơ bản, cần sáng tạo thêm.',
+        'Cần linh hoạt hơn khi gặp tình huống mới.',
+        'Biết làm theo mẫu, cần mạnh dạn đề xuất cách giải mới.'
+      ]
     },
     ngonngu: {
-      T: ['Đọc lưu loát, diễn đạt mạch lạc, viết đúng chính tả.', 'Sử dụng ngôn ngữ tự tin, trình bày ý rõ ràng.', 'Trình bày ý kiến gãy gọn, viết câu tròn ý và rõ ràng.'],
-      Đ: ['Đọc, viết đạt yêu cầu; cần rèn thêm cách diễn đạt.', 'Cần chú ý viết sạch đẹp và chính xác hơn.']
+      T: [
+        'Đọc lưu loát, diễn đạt mạch lạc, viết đúng chính tả.',
+        'Sử dụng ngôn ngữ tự tin, trình bày ý rõ ràng.',
+        'Trình bày ý kiến gãy gọn, viết câu tròn ý và rõ ràng.'
+      ],
+      Đ: [
+        'Đọc, viết đạt yêu cầu; cần rèn thêm cách diễn đạt.',
+        'Cần chú ý viết sạch đẹp và chính xác hơn.',
+        'Diễn đạt được ý chính, cần nói đủ câu và rõ ràng hơn.'
+      ]
     },
     tinhtoan: {
-      T: ['Tính toán nhanh, chính xác; giải toán mạch lạc.', 'Vận dụng tốt kiến thức toán học vào bài tập.', 'Thực hiện phép tính chuẩn xác, trình bày bài giải gọn gàng.'],
-      Đ: ['Thực hiện được các phép tính cơ bản, cần cẩn thận hơn.', 'Cần rèn thêm kĩ năng giải toán có lời văn.']
+      T: [
+        'Tính toán nhanh, chính xác; giải toán mạch lạc.',
+        'Vận dụng tốt kiến thức toán học vào bài tập.',
+        'Thực hiện phép tính chuẩn xác, trình bày bài giải gọn gàng.'
+      ],
+      Đ: [
+        'Thực hiện được các phép tính cơ bản, cần cẩn thận hơn.',
+        'Cần rèn thêm kĩ năng giải toán có lời văn.',
+        'Làm được bài tập cơ bản, cần kiểm tra lại kết quả kĩ hơn.'
+      ]
     },
     khoahoc: {
-      T: ['Ham tìm hiểu tự nhiên - xã hội, quan sát tinh tế.', 'Nêu được nhận xét chính xác từ thực tế.', 'Biết liên hệ kiến thức tự nhiên và xã hội sát với đời sống.'],
-      Đ: ['Nắm được kiến thức cơ bản về tự nhiên và xã hội.', 'Cần tích cực quan sát và liên hệ thực tế nhiều hơn.']
+      T: [
+        'Ham tìm hiểu tự nhiên - xã hội, quan sát tinh tế.',
+        'Nêu được nhận xét chính xác từ thực tế.',
+        'Biết liên hệ kiến thức tự nhiên và xã hội sát với đời sống.'
+      ],
+      Đ: [
+        'Nắm được kiến thức cơ bản về tự nhiên và xã hội.',
+        'Cần tích cực quan sát và liên hệ thực tế nhiều hơn.',
+        'Trả lời được câu hỏi đơn giản, cần tìm hiểu sâu hơn.'
+      ]
     },
     congnghe: {
-      T: ['Thực hành thủ công, kĩ thuật khéo léo, đúng quy trình.', 'Biết giữ gìn dụng cụ và sản phẩm làm ra.', 'Thao tác gọn gàng, tạo được sản phẩm đúng yêu cầu.'],
-      Đ: ['Hoàn thành được sản phẩm đơn giản theo hướng dẫn.', 'Cần thao tác cẩn thận và khéo léo hơn.']
+      T: [
+        'Thực hành thủ công, kĩ thuật khéo léo, đúng quy trình.',
+        'Biết giữ gìn dụng cụ và sản phẩm làm ra.',
+        'Thao tác gọn gàng, tạo được sản phẩm đúng yêu cầu.'
+      ],
+      Đ: [
+        'Hoàn thành được sản phẩm đơn giản theo hướng dẫn.',
+        'Cần thao tác cẩn thận và khéo léo hơn.',
+        'Biết sử dụng dụng cụ cơ bản, cần chú ý quy trình làm.'
+      ]
     },
     tinhoc: {
-      T: ['Thao tác máy tính nhanh nhẹn, sử dụng phần mềm tốt.', 'Tuân thủ tốt quy tắc an toàn khi dùng thiết bị.', 'Biết khai thác thông tin và sử dụng thiết bị hiệu quả.'],
-      Đ: ['Thực hiện được các thao tác cơ bản theo hướng dẫn.', 'Cần rèn thêm kĩ năng sử dụng chuột, bàn phím.']
+      T: [
+        'Thao tác máy tính nhanh nhẹn, sử dụng phần mềm tốt.',
+        'Tuân thủ tốt quy tắc an toàn khi dùng thiết bị.',
+        'Biết khai thác thông tin và sử dụng thiết bị hiệu quả.'
+      ],
+      Đ: [
+        'Thực hiện được các thao tác cơ bản theo hướng dẫn.',
+        'Cần rèn thêm kĩ năng sử dụng chuột, bàn phím.',
+        'Biết mở và lưu bài cơ bản, cần thao tác chuẩn xác hơn.'
+      ]
     },
     thammi: {
-      T: ['Có năng khiếu thẩm mĩ, cảm thụ nghệ thuật tốt.', 'Trình bày sản phẩm hài hòa, sáng tạo.', 'Cảm nhận tốt màu sắc, âm thanh và thể hiện ý tưởng sinh động.'],
-      Đ: ['Hoàn thành sản phẩm mĩ thuật, âm nhạc đúng yêu cầu.', 'Cần mạnh dạn thể hiện cảm xúc và sáng tạo hơn.']
+      T: [
+        'Có năng khiếu thẩm mĩ, cảm thụ nghệ thuật tốt.',
+        'Trình bày sản phẩm hài hòa, sáng tạo.',
+        'Cảm nhận tốt màu sắc, âm thanh và thể hiện ý tưởng sinh động.'
+      ],
+      Đ: [
+        'Hoàn thành sản phẩm mĩ thuật, âm nhạc đúng yêu cầu.',
+        'Cần mạnh dạn thể hiện cảm xúc và sáng tạo hơn.',
+        'Tạo được sản phẩm đơn giản, cần chăm chút chi tiết hơn.'
+      ]
     },
     thechat: {
-      T: ['Tham gia tập luyện tích cực, thể lực tốt, nhanh nhẹn.', 'Thực hiện đúng động tác và có tinh thần thể thao.', 'Dẻo dai, hào hứng tham gia các trò chơi vận động.'],
-      Đ: ['Tham gia đầy đủ các hoạt động rèn luyện sức khỏe.', 'Cần cố gắng thêm để động tác dứt khoát hơn.']
+      T: [
+        'Tham gia tập luyện tích cực, thể lực tốt, nhanh nhẹn.',
+        'Thực hiện đúng động tác và có tinh thần thể thao.',
+        'Dẻo dai, hào hứng tham gia các trò chơi vận động.'
+      ],
+      Đ: [
+        'Tham gia đầy đủ các hoạt động rèn luyện sức khỏe.',
+        'Cần cố gắng thêm để động tác dứt khoát hơn.',
+        'Hòa đồng trong trò chơi vận động, cần rèn thêm thể lực.'
+      ]
     },
     yeunuoc: {
-      T: ['Yêu quý quê hương, tự hào về truyền thống tốt đẹp.', 'Tích cực tham gia các hoạt động tập thể, của trường.', 'Có ý thức giữ gìn nét đẹp văn hóa và cảnh quan trường lớp.'],
-      Đ: ['Có ý thức giữ gìn cảnh quan trường lớp sạch đẹp.', 'Cần thể hiện rõ hơn sự hào hứng khi tham gia phong trào.']
+      T: [
+        'Yêu quý quê hương, tự hào về truyền thống tốt đẹp.',
+        'Tích cực tham gia các hoạt động tập thể, của trường.',
+        'Có ý thức giữ gìn nét đẹp văn hóa và cảnh quan trường lớp.'
+      ],
+      Đ: [
+        'Có ý thức giữ gìn cảnh quan trường lớp sạch đẹp.',
+        'Cần thể hiện rõ hơn sự hào hứng khi tham gia phong trào.',
+        'Biết tôn trọng truyền thống, cần tích cực tham gia hơn.'
+      ]
     },
     nhanai: {
-      T: ['Biết yêu thương, quan tâm, chia sẻ và giúp đỡ bạn bè.', 'Lễ phép với thầy cô, thân thiện với mọi người.', 'Hòa nhã, tôn trọng bạn và sẵn sàng hỗ trợ khi bạn gặp khó.'],
-      Đ: ['Hòa đồng với bạn bè, biết tôn trọng người khác.', 'Cần quan tâm và chia sẻ với các bạn nhiều hơn.']
+      T: [
+        'Biết yêu thương, quan tâm, chia sẻ và giúp đỡ bạn bè.',
+        'Lễ phép với thầy cô, thân thiện với mọi người.',
+        'Hòa nhã, tôn trọng bạn và sẵn sàng hỗ trợ khi bạn gặp khó.'
+      ],
+      Đ: [
+        'Hòa đồng với bạn bè, biết tôn trọng người khác.',
+        'Cần quan tâm và chia sẻ với các bạn nhiều hơn.',
+        'Lễ phép với thầy cô, cần chủ động giúp đỡ bạn bè hơn.'
+      ]
     },
     chamchi: {
-      T: ['Chăm chỉ học tập, siêng năng làm việc nhà, việc lớp.', 'Luôn cố gắng vươn lên trong học tập và rèn luyện.', 'Chuyên cần, chịu khó hoàn thành đầy đủ bài tập.'],
-      Đ: ['Có cố gắng trong học tập, làm bài tương đối đầy đủ.', 'Cần chuyên cần và kiên trì hơn nữa.']
+      T: [
+        'Chăm chỉ học tập, siêng năng làm việc nhà, việc lớp.',
+        'Luôn cố gắng vươn lên trong học tập và rèn luyện.',
+        'Chuyên cần, chịu khó hoàn thành đầy đủ bài tập.'
+      ],
+      Đ: [
+        'Có cố gắng trong học tập, làm bài tương đối đầy đủ.',
+        'Cần chuyên cần và kiên trì hơn nữa.',
+        'Đôi lúc còn mải chơi, cần chăm chỉ ôn luyện đều đặn hơn.'
+      ]
     },
     trungthuc: {
-      T: ['Trung thực, thật thà, dám nhận lỗi và sửa lỗi.', 'Giữ lời hứa và tôn trọng sự thật.', 'Ngay thẳng trong học tập, không gian dối khi làm bài.'],
-      Đ: ['Nhìn chung thật thà trong học tập và sinh hoạt.', 'Cần thẳng thắn và tự giác hơn khi mắc lỗi.']
+      T: [
+        'Trung thực, thật thà, dám nhận lỗi và sửa lỗi.',
+        'Giữ lời hứa và tôn trọng sự thật.',
+        'Ngay thẳng trong học tập, không gian dối khi làm bài.'
+      ],
+      Đ: [
+        'Nhìn chung thật thà trong học tập và sinh hoạt.',
+        'Cần thẳng thắn và tự giác hơn khi mắc lỗi.',
+        'Biết giữ lời hứa cơ bản, cần rèn thêm tính ngay thẳng.'
+      ]
     },
     trachnhiem: {
-      T: ['Có tinh thần trách nhiệm cao, giữ gìn đồ dùng cẩn thận.', 'Hoàn thành tốt phần việc được giao.', 'Tự giác giữ vệ sinh chung và bảo quản đồ dùng học tập.'],
-      Đ: ['Có ý thức thực hiện nhiệm vụ được phân công.', 'Cần nâng cao tính trách nhiệm khi làm việc chung.']
+      T: [
+        'Có tinh thần trách nhiệm cao, giữ gìn đồ dùng cẩn thận.',
+        'Hoàn thành tốt phần việc được giao.',
+        'Tự giác giữ vệ sinh chung và bảo quản đồ dùng học tập.'
+      ],
+      Đ: [
+        'Có ý thức thực hiện nhiệm vụ được phân công.',
+        'Cần nâng cao tính trách nhiệm khi làm việc chung.',
+        'Biết giữ gìn đồ dùng cá nhân, cần làm việc tập thể chu đáo hơn.'
+      ]
     }
   };
 
+  /* ===================== 2. TIỆN ÍCH ===================== */
   const nfc = (s) => String(s == null ? '' : s).normalize('NFC');
   const norm = (s) => nfc(s).replace(/\s+/g, ' ').trim().toLowerCase();
   const escXml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -114,6 +237,7 @@
     return '';
   }
 
+  /* ===================== 3. ĐỌC SỔ ĐIỂM (MẪU 2) ===================== */
   function parseSoDiem(rows) {
     let hdr = -1, colOf = {};
     for (let r = 0; r < Math.min(rows.length, 40); r++) {
@@ -158,6 +282,7 @@
     return { title, lop: mClass ? mClass[1] : '', hocKy, students, absent: CRITERIA.filter((c) => colOf[c.key] == null).map((c) => c.key) };
   }
 
+  /* ===================== 4. CHỌN LỜI NHẬN XÉT ===================== */
   function hashSeed(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -187,6 +312,15 @@
     return parts.length ? new RegExp(parts.join('|'), 'i') : null;
   }
 
+  function getCriterionSentences(crKey, lv) {
+    const cb = CRITERION_BANK[crKey] || {};
+    const list = (lv === 'T' ? cb.T : (cb['Đ'] || cb.D)) || [];
+    if (list.length) return list.slice();
+    return lv === 'T'
+      ? ['Hoàn thành tốt nội dung tiêu chí được đánh giá.']
+      : ['Đạt yêu cầu cơ bản của tiêu chí, cần rèn luyện thêm.'];
+  }
+
   function buildPools(students, bank) {
     const pools = { group: {}, crit: {} };
     Object.keys(GROUPS).forEach((g) => {
@@ -199,8 +333,10 @@
       pools.group[g] = { T, Đ: D };
     });
     CRITERIA.forEach((cr) => {
-      const cb = CRITERION_BANK[cr.key];
-      if (cb) pools.crit[cr.key] = { T: (cb.T || []).slice(), Đ: (cb['Đ'] || cb.D || []).slice() };
+      pools.crit[cr.key] = {
+        T: getCriterionSentences(cr.key, 'T'),
+        Đ: getCriterionSentences(cr.key, 'Đ')
+      };
     });
     return pools;
   }
@@ -219,12 +355,10 @@
       };
     });
     CRITERIA.forEach((cr) => {
-      if (pools.crit[cr.key]) {
-        detailPick[cr.key] = {
-          T: makePicker(pools.crit[cr.key].T, rnd),
-          Đ: makePicker(pools.crit[cr.key]['Đ'], rnd)
-        };
-      }
+      detailPick[cr.key] = {
+        T: makePicker(pools.crit[cr.key].T, rnd),
+        Đ: makePicker(pools.crit[cr.key]['Đ'], rnd)
+      };
     });
 
     students.forEach((s) => {
@@ -237,12 +371,9 @@
 
       s.detailNx = {};
       CRITERIA.forEach((cr) => {
-        const lv = s.lv[cr.key];
-        if ((lv === 'T' || lv === 'Đ') && detailPick[cr.key] && detailPick[cr.key][lv].length) {
-          s.detailNx[cr.key] = detailPick[cr.key][lv]();
-        } else {
-          s.detailNx[cr.key] = lv || '';
-        }
+        const lv = s.lv[cr.key] || 'T';
+        const effectiveLv = (lv === 'T' || lv === 'Đ') ? lv : 'T';
+        s.detailNx[cr.key] = detailPick[cr.key][effectiveLv]();
       });
     });
     return { warnings, pools };
@@ -270,6 +401,7 @@
     return bank;
   }
 
+  /* ===================== 5. ĐIỀN VÀO FILE MẪU 3 ===================== */
   async function fillTemplate(JSZip, templateBuf, students, hocKy) {
     const zip = await JSZip.loadAsync(templateBuf);
     const sheetPath = 'xl/worksheets/sheet1.xml', sstPath = 'xl/sharedStrings.xml';
@@ -332,7 +464,7 @@
       for (let n = 5; n <= lastColNum; n++) {
         const L = numToCol(n);
         let val = '';
-        if (colKey[L]) val = (s.detailNx && s.detailNx[colKey[L]]) || s.lv[colKey[L]] || '';
+        if (colKey[L]) val = (s.detailNx && s.detailNx[colKey[L]]) || '';
         else if (colGroup[L]) val = s.nx[colGroup[L]] || '';
         if (val) cells += cellE(L, r, val);
       }
@@ -348,6 +480,7 @@
     return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   }
 
+  /* ===================== 6. GIAO DIỆN ĐỒNG BỘ 2 TAB ===================== */
   const CDN = {
     xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
     jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
@@ -388,6 +521,7 @@
       '.xn-btn.alt:hover:not(:disabled){background:#cbd5e1}' +
       '.xn-btn:disabled{opacity:.45;cursor:not-allowed}' +
       '.xn-shell input[type=text],.xn-shell select{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;color:#0f172a}' +
+      '.xn-shell input[type=file]{font-size:13px;color:#334155}' +
       '.xn-msg{padding:10px 14px;border-radius:10px;font-size:13px;margin:10px 0;line-height:1.45}' +
       '.xn-ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}' +
       '.xn-er{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}' +
@@ -422,7 +556,7 @@
 
     host.innerHTML =
       '<div class="xn-card">' +
-        '<p class="s">Chọn file Sổ điểm tổng kết (mẫu 2) đã có mức T/Đ. Xem, bấm <b>↻</b> để đổi từng lời nhận xét hoặc sửa trực tiếp rồi tải file mẫu 3.</p>' +
+        '<p class="s">Chọn file Sổ điểm tổng kết (mẫu 2) đã có mức T/Đ. Tất cả các dòng đều là lời nhận xét; bấm <b>↻</b> để đổi từng câu hoặc sửa trực tiếp rồi tải file mẫu 3.</p>' +
         '<div class="xn-row"><label>Sổ điểm (mẫu 2): <input type="file" id="xn-file" accept=".xls,.xlsx"></label></div>' +
         '<div class="xn-row">' +
           '<label>Học kì (cột D): <input type="text" id="xn-hk" size="13" placeholder="VD: Giữa kỳ 1"></label>' +
@@ -447,8 +581,8 @@
 
     function getCritPool(student, key) {
       if (!st.pools || !st.pools.crit[key]) return [];
-      const lv = student.lv[key];
-      return (lv === 'T' || lv === 'Đ') ? (st.pools.crit[key][lv] || []) : [];
+      const lv = student.lv[key] === 'Đ' ? 'Đ' : 'T';
+      return st.pools.crit[key][lv] || [];
     }
 
     function renderPreview() {
@@ -512,7 +646,7 @@
       const res = buildComments(st.data.students, st.bank, { seed: (st.data.lop || '') + '#' + st.seed, mode: st.mode });
       st.warnings = res.warnings;
       st.pools = res.pools;
-      const wa = st.warnings.length ? '<br>Lưu ý (ô nhận xét để trống, cần tự nhập):<br>' + st.warnings.map(esc).join('<br>') : '';
+      const wa = st.warnings.length ? '<br>Lưu ý (ô nhận xét chung để trống, cần tự nhập):<br>' + st.warnings.map(esc).join('<br>') : '';
       say(st.warnings.length ? 'wa' : 'ok', 'Đã đọc ' + st.data.students.length + ' học sinh' + (st.data.lop ? ' lớp ' + esc(st.data.lop) : '') + '.' + st.note + wa);
       renderPreview();
     }
@@ -594,7 +728,6 @@
     renderNlpcBody(host, opts);
   }
 
-  // Gộp phần Nhận xét môn học có sẵn + phần NLPC vào 1 khung tổng có 2 tab chuyển đổi
   function mountUnified(opts) {
     opts = opts || {};
     injectSharedStyles();
