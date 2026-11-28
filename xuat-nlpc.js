@@ -1,6 +1,7 @@
 /*! xuat-nlpc.js
  * - Đọc "Sổ điểm tổng kết" (mẫu 2, đã có T/Đ) → tự chọn lời nhận xét từ NGÂN HÀNG
- * - Điền cả 3 cột nhận xét chung VÀ lời nhận xét cho từng tiêu chí thành phần vào file mẫu 3.
+ * - Hiển thị đầy đủ nhận xét chung + từng tiêu chí trên web để dễ chỉnh sửa
+ * - Điền vào file "Mẫu nhận xét năng lực phẩm chất" (mẫu 3), giữ nguyên định dạng.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -10,21 +11,21 @@
 
   /* ===================== 1. KHAI BÁO TIÊU CHÍ ===================== */
   const CRITERIA = [
-    { key: 'tuchu',     group: 'nl', names: ['tự chủ và tự học'] },
-    { key: 'giaotiep',  group: 'nl', names: ['giao tiếp và hợp tác'] },
-    { key: 'gqvd',      group: 'nl', names: ['gqvđ và sáng tạo', 'giải quyết vấn đề và sáng tạo'] },
-    { key: 'ngonngu',   group: 'dt', names: ['ngôn ngữ'] },
-    { key: 'tinhtoan',  group: 'dt', names: ['tính toán'] },
-    { key: 'khoahoc',   group: 'dt', names: ['khoa học'] },
-    { key: 'congnghe',  group: 'dt', optional: true, names: ['công nghệ'] },
-    { key: 'tinhoc',    group: 'dt', optional: true, names: ['tin học'] },
-    { key: 'thammi',    group: 'dt', names: ['thẩm mĩ', 'thẩm mỹ'] },
-    { key: 'thechat',   group: 'dt', names: ['thể chất'] },
-    { key: 'yeunuoc',   group: 'pc', names: ['yêu nước'] },
-    { key: 'nhanai',    group: 'pc', names: ['nhân ái'] },
-    { key: 'chamchi',   group: 'pc', names: ['chăm chỉ'] },
-    { key: 'trungthuc', group: 'pc', names: ['trung thực'] },
-    { key: 'trachnhiem', group: 'pc', names: ['trách nhiệm'] }
+    { key: 'tuchu',     group: 'nl', label: 'Tự chủ & tự học',      names: ['tự chủ và tự học'] },
+    { key: 'giaotiep',  group: 'nl', label: 'Giao tiếp & hợp tác',  names: ['giao tiếp và hợp tác'] },
+    { key: 'gqvd',      group: 'nl', label: 'GQVĐ & sáng tạo',      names: ['gqvđ và sáng tạo', 'giải quyết vấn đề và sáng tạo'] },
+    { key: 'ngonngu',   group: 'dt', label: 'Ngôn ngữ',             names: ['ngôn ngữ'] },
+    { key: 'tinhtoan',  group: 'dt', label: 'Tính toán',            names: ['tính toán'] },
+    { key: 'khoahoc',   group: 'dt', label: 'Khoa học',             names: ['khoa học'] },
+    { key: 'congnghe',  group: 'dt', label: 'Công nghệ',            optional: true, names: ['công nghệ'] },
+    { key: 'tinhoc',    group: 'dt', label: 'Tin học',              optional: true, names: ['tin học'] },
+    { key: 'thammi',    group: 'dt', label: 'Thẩm mĩ',              names: ['thẩm mĩ', 'thẩm mỹ'] },
+    { key: 'thechat',   group: 'dt', label: 'Thể chất',             names: ['thể chất'] },
+    { key: 'yeunuoc',   group: 'pc', label: 'Yêu nước',             names: ['yêu nước'] },
+    { key: 'nhanai',    group: 'pc', label: 'Nhân ái',              names: ['nhân ái'] },
+    { key: 'chamchi',   group: 'pc', label: 'Chăm chỉ',             names: ['chăm chỉ'] },
+    { key: 'trungthuc', group: 'pc', label: 'Trung thực',           names: ['trung thực'] },
+    { key: 'trachnhiem', group: 'pc', label: 'Trách nhiệm',         names: ['trách nhiệm'] }
   ];
 
   const GROUPS = {
@@ -33,7 +34,6 @@
     pc: { label: 'Phẩm chất',        bank: 'Nhận xét chung về phẩm chất',    header: 'nhận xét về phẩm chất' }
   };
 
-  // Ngân hàng lời nhận xét cho TỪNG TIÊU CHÍ theo mức T / Đ
   const CRITERION_BANK = {
     tuchu: {
       T: ['Chủ động tự học, tự giác hoàn thành nhiệm vụ.', 'Biết tự quản lý việc học, làm bài nghiêm túc.'],
@@ -332,7 +332,7 @@
     return zip.generateAsync({ type: 'uint8array', compression: 'DEFLATE' });
   }
 
-  /* ===================== 6. GIAO DIỆN TRÌNH DUYỆT ===================== */
+  /* ===================== 6. GIAO DIỆN ĐỒNG BỘ ===================== */
   const CDN = {
     xlsx: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js',
     jszip: 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'
@@ -357,43 +357,96 @@
     const bankUrl = opts.bankUrl || base + 'ngan_hang_nhan_xet.json';
     const templateUrl = opts.templateUrl || base + 'mau3_nhan_xet_nlpc.xlsx';
     const templateUrl12 = opts.templateUrl12 || base + 'templates/mau3_nhan_xet_nlpc_lop1-2.xlsx';
-    const st = { bank: null, templateBuf: null, tpl: null, note: '', data: null, seed: 1, mode: 'majority', hocKy: '', warnings: [] };
+    const st = { bank: null, templateBuf: null, tpl: null, note: '', data: null, seed: 1, mode: 'majority', hocKy: '', warnings: [], showAll: true };
 
     if (!document.getElementById('xuatnlpc-css')) {
       const css = document.createElement('style'); css.id = 'xuatnlpc-css';
       css.textContent =
-        '.xn{margin:16px 0;font-family:inherit}.xn h3{margin:0 0 6px}.xn p.s{margin:0 0 12px;color:#64748b;font-size:13px}' +
-        '.xn .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0}' +
-        '.xn button{padding:8px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-size:14px}' +
-        '.xn button.alt{background:#e5e7eb;color:#111}.xn button:disabled{opacity:.45;cursor:not-allowed}' +
-        '.xn input[type=text],.xn select{padding:6px;border:1px solid #cbd5e1;border-radius:6px;font-size:14px}' +
-        '.xn .msg{padding:8px 12px;border-radius:8px;font-size:13px;margin:8px 0}.xn .ok{background:#dcfce7}.xn .er{background:#fee2e2}.xn .wa{background:#fef9c3}' +
-        '.xn .wrap{overflow:auto;max-height:480px;border:1px solid #e2e8f0;border-radius:8px}' +
-        '.xn table{border-collapse:collapse;font-size:13px;min-width:900px}.xn th,.xn td{border-bottom:1px solid #e2e8f0;padding:5px;vertical-align:top}' +
-        '.xn th{background:#f1f5f9;position:sticky;top:0}.xn td textarea{width:260px;height:76px;font-size:12px}';
+        '.xn-card{margin:20px 0;padding:20px 22px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:14px;font-family:inherit;color:#0f172a}' +
+        '.xn-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}' +
+        '.xn-badge{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:999px;background:#dbeafe;color:#1d4ed8;font-weight:700;font-size:13px;flex:0 0 auto}' +
+        '.xn-card h3{margin:0;font-size:16px;font-weight:700;color:#0f172a}' +
+        '.xn-card p.s{margin:0 0 14px;color:#64748b;font-size:13px;line-height:1.45}' +
+        '.xn-box{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:12px 14px;margin:10px 0}' +
+        '.xn-row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0}' +
+        '.xn-row label{font-size:13px;font-weight:600;color:#334155;display:inline-flex;align-items:center;gap:6px}' +
+        '.xn-card button{padding:8px 14px;border:0;border-radius:8px;background:#2563eb;color:#fff;cursor:pointer;font-size:13px;font-weight:600;transition:background .15s}' +
+        '.xn-card button:hover:not(:disabled){background:#1d4ed8}' +
+        '.xn-card button.alt{background:#e2e8f0;color:#1e293b}' +
+        '.xn-card button.alt:hover:not(:disabled){background:#cbd5e1}' +
+        '.xn-card button:disabled{opacity:.45;cursor:not-allowed}' +
+        '.xn-card input[type=text],.xn-card select{padding:7px 10px;border:1px solid #cbd5e1;border-radius:8px;font-size:13px;background:#fff;color:#0f172a}' +
+        '.xn-card input[type=file]{font-size:13px;color:#334155}' +
+        '.xn-msg{padding:10px 14px;border-radius:10px;font-size:13px;margin:10px 0;line-height:1.45}' +
+        '.xn-ok{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}' +
+        '.xn-er{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}' +
+        '.xn-wa{background:#fef9c3;color:#854d0e;border:1px solid #fef08a}' +
+        '.xn-stu-list{display:flex;flex-direction:column;gap:12px;margin-top:12px;max-height:680px;overflow:auto;padding-right:4px}' +
+        '.xn-stu{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px}' +
+        '.xn-stu-top{display:flex;justify-content:space-between;align-items:center;padding-bottom:8px;margin-bottom:10px;border-bottom:1px solid #f1f5f9;font-size:13px;font-weight:700;color:#1e293b}' +
+        '.xn-stu-id{font-size:12px;font-weight:500;color:#64748b}' +
+        '.xn-grid-3{display:grid;grid-template-columns:repeat(3,minmax(220px,1fr));gap:10px}' +
+        '.xn-grid-crit{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed #e2e8f0}' +
+        '.xn-field{display:flex;flex-direction:column;gap:4px}' +
+        '.xn-field span{font-size:11.5px;font-weight:600;color:#475569;display:flex;justify-content:space-between}' +
+        '.xn-lv-pill{padding:1px 6px;border-radius:999px;background:#eff6ff;color:#1d4ed8;font-size:11px}' +
+        '.xn-field textarea{width:100%;box-sizing:border-box;min-height:62px;padding:6px 8px;border:1px solid #cbd5e1;border-radius:8px;font-family:inherit;font-size:12px;line-height:1.35;color:#0f172a;resize:vertical}' +
+        '.xn-field textarea:focus{outline:none;border-color:#2563eb;box-shadow:0 0 0 2px rgba(37,99,235,.12)}' +
+        '.xn-crit-ta{min-height:48px !important;font-size:11.5px !important}' +
+        '@media(max-width:768px){.xn-grid-3{grid-template-columns:1fr}}';
       document.head.appendChild(css);
     }
 
     host.innerHTML =
-      '<div class="xn"><h3>Xuất nhận xét Năng lực – Phẩm chất (mẫu 3)</h3>' +
-      '<p class="s">Chọn file Sổ điểm tổng kết (mẫu 2) đã có mức T/Đ. App tự chọn lời nhận xét từ ngân hàng và điền vào đúng file mẫu 3.</p>' +
-      '<div class="row"><label>Sổ điểm (mẫu 2): <input type="file" id="xn-file" accept=".xls,.xlsx"></label></div>' +
-      '<div class="row"><label>Học kì ghi vào cột D: <input type="text" id="xn-hk" size="14"></label>' +
-      '<label>Chọn mức nhận xét chung: <select id="xn-mode"><option value="majority">Đa số tiêu chí đạt T → mức T</option><option value="strict">Phải đạt T tất cả mới mức T</option></select></label>' +
-      '<button class="alt" id="xn-shuffle" disabled>Đổi lời nhận xét khác</button>' +
-      '<button id="xn-dl" disabled>Tải file mẫu 3 (.xlsx)</button></div>' +
-      '<div id="xn-msg"></div><div id="xn-prev"></div></div>';
+      '<div class="xn-card">' +
+        '<div class="xn-head"><span class="xn-badge">3</span><h3>Xuất nhận xét Năng lực – Phẩm chất (mẫu 3)</h3></div>' +
+        '<p class="s">Chọn file Sổ điểm tổng kết (mẫu 2) đã có mức T/Đ. Xem và chỉnh sửa trực tiếp toàn bộ nhận xét chung lẫn từng tiêu chí rồi xuất đúng file mẫu 3.</p>' +
+        '<div class="xn-box">' +
+          '<div class="xn-row"><label>Sổ điểm (mẫu 2): <input type="file" id="xn-file" accept=".xls,.xlsx"></label></div>' +
+          '<div class="xn-row">' +
+            '<label>Học kì (cột D): <input type="text" id="xn-hk" size="13" placeholder="VD: Giữa kỳ 1"></label>' +
+            '<label>Mức chung: <select id="xn-mode"><option value="majority">Đa số đạt T → mức T</option><option value="strict">Tất cả đạt T mới mức T</option></select></label>' +
+            '<button class="alt" id="xn-toggle-crit" disabled>Ẩn/hiện chi tiết tiêu chí</button>' +
+            '<button class="alt" id="xn-shuffle" disabled>Đổi lời nhận xét khác</button>' +
+            '<button id="xn-dl" disabled>Tải file mẫu 3 (.xlsx)</button>' +
+          '</div>' +
+        '</div>' +
+        '<div id="xn-msg"></div>' +
+        '<div id="xn-prev"></div>' +
+      '</div>';
+
     const $ = (id) => host.querySelector(id);
-    const say = (cls, html) => { $('#xn-msg').innerHTML = html ? '<div class="msg ' + cls + '">' + html + '</div>' : ''; };
+    const say = (cls, html) => { $('#xn-msg').innerHTML = html ? '<div class="xn-msg xn-' + cls + '">' + html + '</div>' : ''; };
 
     function renderPreview() {
       const d = st.data; if (!d) return;
-      let h = '<div class="wrap"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>Nhận xét về năng lực</th><th>Nhận xét về năng lực đặc thù</th><th>Nhận xét về phẩm chất</th></tr></thead><tbody>';
+      const activeCriteria = CRITERIA.filter((c) => d.students.some((s) => c.key in s.lv));
+      let h = '<div class="xn-stu-list">';
+
       d.students.forEach((s, i) => {
-        h += '<tr><td>' + (i + 1) + '</td><td>' + esc(s.ten) + '</td>' +
-          ['nl', 'dt', 'pc'].map((g) => '<td><textarea data-i="' + i + '" data-g="' + g + '">' + esc(s.nx[g]) + '</textarea></td>').join('') + '</tr>';
+        h += '<div class="xn-stu">' +
+          '<div class="xn-stu-top"><span>' + (i + 1) + '. ' + esc(s.ten) + '</span><span class="xn-stu-id">Mã HS: ' + esc(s.ma) + '</span></div>' +
+          '<div class="xn-grid-3">' +
+            ['nl', 'dt', 'pc'].map((g) =>
+              '<label class="xn-field"><span>' + esc(GROUPS[g].label) + '</span>' +
+              '<textarea data-kind="group" data-i="' + i + '" data-g="' + g + '">' + esc(s.nx[g]) + '</textarea></label>'
+            ).join('') +
+          '</div>';
+
+        if (st.showAll) {
+          h += '<div class="xn-grid-crit">' +
+            activeCriteria.map((cr) => {
+              const lv = s.lv[cr.key] || '';
+              const txt = (s.detailNx && s.detailNx[cr.key]) || '';
+              return '<label class="xn-field"><span>' + esc(cr.label) + (lv ? '<em class="xn-lv-pill">' + esc(lv) + '</em>' : '') + '</span>' +
+                '<textarea class="xn-crit-ta" data-kind="crit" data-i="' + i + '" data-k="' + cr.key + '">' + esc(txt) + '</textarea></label>';
+            }).join('') +
+          '</div>';
+        }
+        h += '</div>';
       });
-      $('#xn-prev').innerHTML = h + '</tbody></table></div>';
+
+      $('#xn-prev').innerHTML = h + '</div>';
     }
 
     async function pickTemplate(lop12) {
@@ -420,7 +473,7 @@
     $('#xn-file').addEventListener('change', async (e) => {
       const f = e.target.files[0]; if (!f) return;
       try {
-        say('', 'Đang xử lý...');
+        say('ok', 'Đang xử lý...');
         await ensureLibs();
         if (!st.bank) st.bank = await (await fetch(bankUrl)).json();
         if (!st.templateBuf) {
@@ -433,15 +486,28 @@
         st.tpl = await pickTemplate(st.data.absent.length > 0);
         st.hocKy = st.data.hocKy || st.hocKy; $('#xn-hk').value = st.hocKy;
         regenerate();
-        $('#xn-dl').disabled = false; $('#xn-shuffle').disabled = false;
+        $('#xn-dl').disabled = false;
+        $('#xn-shuffle').disabled = false;
+        $('#xn-toggle-crit').disabled = false;
       } catch (err) { st.data = null; $('#xn-prev').innerHTML = ''; say('er', esc(err.message)); }
     });
+
     $('#xn-hk').addEventListener('input', (e) => { st.hocKy = e.target.value; });
     $('#xn-mode').addEventListener('change', (e) => { st.mode = e.target.value; if (st.data) regenerate(); });
     $('#xn-shuffle').addEventListener('click', () => { st.seed++; if (st.data) regenerate(); });
+    $('#xn-toggle-crit').addEventListener('click', () => { st.showAll = !st.showAll; if (st.data) renderPreview(); });
+
     host.addEventListener('input', (e) => {
-      const t = e.target; if (t.tagName === 'TEXTAREA' && t.dataset.g) st.data.students[+t.dataset.i].nx[t.dataset.g] = t.value;
+      const t = e.target;
+      if (t.tagName !== 'TEXTAREA' || !st.data) return;
+      const idx = +t.dataset.i;
+      if (t.dataset.kind === 'group' && t.dataset.g) {
+        st.data.students[idx].nx[t.dataset.g] = t.value;
+      } else if (t.dataset.kind === 'crit' && t.dataset.k) {
+        st.data.students[idx].detailNx[t.dataset.k] = t.value;
+      }
     });
+
     $('#xn-dl').addEventListener('click', async () => {
       try {
         if (!st.hocKy.trim()) { say('er', 'Hãy nhập Học kì (ví dụ: Giữa kỳ 1) trước khi tải.'); return; }
