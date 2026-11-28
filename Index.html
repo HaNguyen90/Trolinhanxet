@@ -5,73 +5,144 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Trợ lý nhận xét học sinh</title>
 <style>
-:root{--bg:#f3f5fb;--card:#fff;--tx:#1c2333;--mut:#667085;--bd:#e3e8f0;--pri:#4f46e5;--pri-tx:#fff;--ok:#047857;--warn:#b45309;--hd:#eef2ff;--sh:0 8px 28px rgba(40,50,110,.09);--h1:#4f46e5;--h2:#0891b2;
+:root{--bg:#eef3ff;--card:#fff;--tx:#182032;--mut:#5b6780;--bd:#d7e0f5;--pri:#2563eb;--pri-tx:#fff;--acc:#f59e0b;--acc2:#dc2626;--ok:#059669;--warn:#d97706;--hd:#eff6ff;--sh:0 10px 30px rgba(37,99,235,.09);--h1:#1d4ed8;--h2:#0284c7;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--card:#171d2e;--tx:#e8ecf5;--mut:#9aa6bd;--bd:#273049;--pri:#818cf8;--pri-tx:#0b1020;--ok:#4ade80;--warn:#fbbf24;--hd:#1e2640;--sh:none;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#0e1220;--card:#171d2e;--tx:#e8ecf5;--mut:#9aa6bd;--bd:#273049;--pri:#818cf8;--pri-tx:#0b1020;--ok:#4ade80;--warn:#fbbf24;--hd:#1e2640;--sh:none;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1220;--card:#171d2e;--tx:#e8ecf5;--mut:#9aa6bd;--bd:#273049;--pri:#60a5fa;--pri-tx:#0b1020;--acc:#fbbf24;--acc2:#f87171;--ok:#4ade80;--warn:#fbbf24;--hd:#1e2640;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1220;--card:#171d2e;--tx:#e8ecf5;--mut:#9aa6bd;--bd:#273049;--pri:#60a5fa;--pri-tx:#0b1020;--acc:#fbbf24;--acc2:#f87171;--ok:#4ade80;--warn:#fbbf24;--hd:#1e2640;--sh:none;color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-main{max-width:1000px;margin:0 auto;padding:14px}
-.hero{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border-radius:20px;padding:26px 22px;margin-bottom:16px;box-shadow:var(--sh)}
-.hero h1{margin:0 0 6px;font-size:26px}.hero p{margin:0;opacity:.92}
+main{max-width:1040px;margin:0 auto;padding:16px}
+.hero{background:linear-gradient(135deg,#1e3a8a 0%,var(--h1) 52%,var(--h2) 100%);color:#fff;border-radius:20px;padding:24px 22px;margin-bottom:14px;box-shadow:var(--sh)}
+.hero h1{margin:0 0 6px;font-size:25px;display:flex;align-items:center;gap:10px}.hero p{margin:0;opacity:.94}
 .flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.flow span{background:rgba(255,255,255,.18);border-radius:99px;padding:4px 12px;font-size:13px}
+.flow span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:500}
+
+/* Thanh 2 tab chính trên màn hình tổng */
+.shell-tabs{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.main-tab{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--sh);transition:all .16s ease}
+.main-tab:hover{border-color:var(--pri);transform:translateY(-1px)}
+.main-tab.act{background:linear-gradient(135deg,#1d4ed8,#2563eb);color:#fff;border-color:#1d4ed8;box-shadow:0 8px 20px rgba(37,99,235,.25)}
+.main-tab .tag-badge{font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:#fef08a;color:#854d0e}
+.main-tab.act .tag-badge{background:#fde047;color:#713f12}
+.tab-panel{display:none}
+.tab-panel.act{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
+
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
 .card h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
-.n{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;flex:none}
+.n{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
+.n.gold{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 15px;cursor:pointer;transition:transform .08s,box-shadow .15s}
-button:hover,.btn:hover{box-shadow:0 3px 10px rgba(60,70,140,.18)}button:active,.btn:active{transform:scale(.97)}
-button.pri,.btn.pri{background:linear-gradient(135deg,var(--h1),var(--h2));color:#fff;border:0;font-weight:600}
+button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 15px;cursor:pointer;font-weight:600;transition:transform .08s,box-shadow .15s}
+button:hover,.btn:hover{box-shadow:0 3px 10px rgba(37,99,235,.16);border-color:#93c5fd}button:active,.btn:active{transform:scale(.98)}
+button.pri,.btn.pri{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;border:0}
+button.warn-btn{background:#fef2f2;color:#b91c1c;border-color:#fecaca}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
-.chip{background:var(--hd);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;display:inline-flex;align-items:center;gap:6px}
-.chip.cu{border-color:var(--pri)}.chip button{padding:0 6px;border-radius:50%;line-height:20px;font-size:15px}
-.drop{border:2px dashed var(--bd);border-radius:14px;padding:26px;text-align:center;color:var(--mut)}
+.chip{background:var(--hd);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.chip.cu{border-color:var(--pri);background:#dbeafe;color:#1e40af}.chip button{padding:0 6px;border-radius:50%;line-height:20px;font-size:15px}
+.drop{border:2px dashed #93c5fd;background:#f8faff;border-radius:14px;padding:24px;text-align:center;color:var(--mut)}
 .drop.on{border-color:var(--pri);background:var(--hd)}
-.st{margin-top:8px;color:var(--mut);font-size:14px}.st.ok{color:var(--ok)}.st.w{color:var(--warn)}
+.st{margin-top:8px;color:var(--mut);font-size:14px}.st.ok{color:var(--ok);font-weight:600}.st.w{color:var(--warn);font-weight:600}
 .tabs{display:flex;gap:6px;overflow-x:auto;margin:12px 0 8px}.tabs button{white-space:nowrap;border-radius:99px}
-.tabs button.act{background:var(--pri);color:var(--pri-tx);border-color:var(--pri);font-weight:600}
+.tabs button.act{background:var(--pri);color:var(--pri-tx);border-color:var(--pri);font-weight:700}
 .bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
 select{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 8px}
 .tw{overflow-x:auto;border:1px solid var(--bd);border-radius:12px}
 table{border-collapse:collapse;width:100%;min-width:640px}
 th,td{padding:7px 9px;border-bottom:1px solid var(--bd);text-align:left;vertical-align:top}
-th{background:var(--hd);font-size:13px}td.g{text-align:center;font-weight:700;color:var(--pri)}
+th{background:var(--hd);font-size:13px;color:#1e3a8a}td.g{text-align:center;font-weight:700;color:var(--pri)}
 textarea{width:100%;min-height:46px;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:7px;resize:vertical}
 label{display:inline-flex;gap:6px;align-items:center}.hint{font-size:13px;color:var(--mut);margin:2px 0 6px}
+@media (max-width:640px){.shell-tabs{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
-<header class="hero"><h1>📝 Trợ lý nhận xét học sinh</h1><p>Tự điền nhận xét theo mức T/H và xuất lại đúng file Excel của bạn.</p>
-<div class="flow"><span>1 · Ngân hàng nhận xét</span><span>2 · Tải danh sách lớp</span><span>3 · Điền &amp; chỉnh sửa</span><span>4 · Xuất Excel</span></div></header>
+<header class="hero">
+  <h1><span>🎓</span> Trợ lý nhận xét học sinh</h1>
+  <p>Tự điền nhận xét theo mức đánh giá và xuất lại đúng file Excel chuẩn biểu mẫu.</p>
+  <div class="flow">
+    <span>📌 1 · Chọn cửa sổ tab</span>
+    <span>📂 2 · Nạp file Excel</span>
+    <span>✏️ 3 · Đổi &amp; chỉnh sửa</span>
+    <span>💾 4 · Xuất file chuẩn</span>
+  </div>
+</header>
 
-<section class="card"><h2><span class="n">1</span> Ngân hàng nhận xét</h2>
-<p class="hint">Đã có sẵn các môn bên dưới. Môn khác (Mỹ thuật, Âm nhạc, Tin học…)? Thêm file ngân hàng của môn đó, app lưu lại trong trình duyệt để dùng lâu dài.</p>
-<div id="chips" class="chips"></div>
-<div class="row"><label class="btn pri">＋ Thêm file ngân hàng môn khác<input id="bankFile" type="file" accept=".xlsx" multiple hidden></label><button id="tplBtn">⬇ Tải file mẫu</button></div>
-<div id="bankSt" class="st" aria-live="polite"></div></section>
+<nav class="shell-tabs" aria-label="Chuyển đổi chức năng chính">
+  <button type="button" class="main-tab act" data-panel="panel-monhoc" aria-selected="true">
+    <span>📚</span>
+    <span>Nhận xét môn học và HĐGD</span>
+    <span class="tag-badge">MÔN &amp; HĐGD</span>
+  </button>
+  <button type="button" class="main-tab" data-panel="panel-nlpc" aria-selected="false">
+    <span>🌟</span>
+    <span>Nhận xét Năng lực, phẩm chất</span>
+    <span class="tag-badge">MẪU 3 · NLPC</span>
+  </button>
+</nav>
 
-<section class="card"><h2><span class="n">2</span> Danh sách lớp, môn học</h2>
-<p class="hint">File Excel (.xlsx), mỗi sheet là một môn, có dòng tiêu đề STT, Nhận xét, XL… Tên sheet bắt đầu bằng tên môn (vd: toan_3h36).</p>
-<div id="drop" class="drop">Kéo thả file Excel vào đây hoặc <label class="btn pri" style="margin-left:6px">Chọn file<input id="clsFile" type="file" accept=".xlsx" hidden></label></div>
-<div id="clsSt" class="st" aria-live="polite"></div></section>
+<!-- CỬA SỔ 1: NHẬN XÉT MÔN HỌC VÀ HĐGD -->
+<div id="panel-monhoc" class="tab-panel act">
+  <section class="card"><h2><span class="n">1</span> Ngân hàng nhận xét</h2>
+  <p class="hint">Đã có sẵn các môn bên dưới. Môn khác (Mỹ thuật, Âm nhạc, Tin học…)? Thêm file ngân hàng của môn đó, app lưu lại trong trình duyệt để dùng lâu dài.</p>
+  <div id="chips" class="chips"></div>
+  <div class="row"><label class="btn pri">＋ Thêm file ngân hàng môn khác<input id="bankFile" type="file" accept=".xlsx" multiple hidden></label><button id="tplBtn">⬇ Tải file mẫu</button></div>
+  <div id="bankSt" class="st" aria-live="polite"></div></section>
 
-<section class="card" id="work" hidden><h2><span class="n">3</span> Điền nhận xét và chỉnh sửa</h2>
-<div class="row"><label><input type="checkbox" id="ow"> Ghi đè nhận xét đã có</label><button class="pri" id="fillCur">Điền sheet này</button><button id="fillAll">Điền tất cả sheet</button></div>
-<div class="tabs" id="tabs"></div>
-<div class="bar"><span id="stats" class="hint"></span><label class="hint">Ngân hàng dùng cho sheet này: <select id="useBank"></select></label></div>
-<div class="tw"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>XL</th><th>Nhận xét</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
-<div id="wkSt" class="st" aria-live="polite"></div></section>
+  <section class="card"><h2><span class="n">2</span> Danh sách lớp, môn học</h2>
+  <p class="hint">File Excel (.xlsx), mỗi sheet là một môn, có dòng tiêu đề STT, Nhận xét, XL… Tên sheet bắt đầu bằng tên môn (vd: toan_3h36).</p>
+  <div id="drop" class="drop">Kéo thả file Excel vào đây hoặc <label class="btn pri" style="margin-left:6px">Chọn file<input id="clsFile" type="file" accept=".xlsx" hidden></label></div>
+  <div id="clsSt" class="st" aria-live="polite"></div></section>
 
-<section class="card" id="exp" hidden><h2><span class="n">4</span> Xuất file Excel</h2>
-<p class="hint">File xuất ra là chính file bạn đã tải lên: giữ nguyên toàn bộ định dạng, chỉ cập nhật cột Nhận xét.</p>
-<div class="row"><button class="pri" id="exBtn">Xuất file Excel</button></div><div id="exSt" class="st" aria-live="polite"></div></section>
+  <section class="card" id="work" hidden><h2><span class="n">3</span> Điền nhận xét và chỉnh sửa</h2>
+  <div class="row"><label><input type="checkbox" id="ow"> Ghi đè nhận xét đã có</label><button class="pri" id="fillCur">Điền sheet này</button><button id="fillAll">Điền tất cả sheet</button></div>
+  <div class="tabs" id="tabs"></div>
+  <div class="bar"><span id="stats" class="hint"></span><label class="hint">Ngân hàng dùng cho sheet này: <select id="useBank"></select></label></div>
+  <div class="tw"><table><thead><tr><th>STT</th><th>Họ và tên</th><th>XL</th><th>Nhận xét</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  <div id="wkSt" class="st" aria-live="polite"></div></section>
+
+  <section class="card" id="exp" hidden><h2><span class="n">4</span> Xuất file Excel</h2>
+  <p class="hint">File xuất ra là chính file bạn đã tải lên: giữ nguyên toàn bộ định dạng, chỉ cập nhật cột Nhận xét.</p>
+  <div class="row"><button class="pri" id="exBtn">Xuất file Excel</button></div><div id="exSt" class="st" aria-live="polite"></div></section>
+</div>
+
+<!-- CỬA SỔ 2: NHẬN XÉT NĂNG LỰC, PHẨM CHẤT -->
+<div id="panel-nlpc" class="tab-panel">
+  <section class="card">
+    <h2><span class="n gold">★</span> Nhận xét Năng lực, phẩm chất (Mẫu 3)</h2>
+    <p class="hint">Nạp sổ điểm tổng kết (mẫu 2) để tự động ghép lời nhận xét, xem &amp; đổi nhanh từng câu, rồi tải file mẫu 3 (.xlsx) giữ nguyên định dạng.</p>
+    <div id="nlpc-host"></div>
+  </section>
+</div>
 </main>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="xuat-nlpc.js"></script>
 <script>
+/* Chuyển đổi 2 cửa sổ tab chính (không can thiệp mã xử lý lõi) */
+(function () {
+  var btns = document.querySelectorAll(".main-tab");
+  var panels = document.querySelectorAll(".tab-panel");
+  btns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var target = btn.getAttribute("data-panel");
+      btns.forEach(function (b) {
+        var isAct = b === btn;
+        b.classList.toggle("act", isAct);
+        b.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
+      panels.forEach(function (p) {
+        p.classList.toggle("act", p.id === target);
+      });
+    });
+  });
+  if (window.XuatNLPC && typeof window.XuatNLPC.mount === "function") {
+    window.XuatNLPC.mount("#nlpc-host", { base: "./" });
+  }
+})();
+
 var KEY = "nx_bank_v1";
 var $ = function (s) { return document.querySelector(s); };
 var ALIAS = { tnxh: ["tunhienvaxahoi", "tunhienxahoi"], hoatdongtrainghiem: ["hdtn"], tiengviet: ["tv"], daoduc: ["dd"] };
@@ -251,161 +322,112 @@ function picker(pool, used, avoid) {
 }
 function fill(s, overwrite, onlyRow) {
   var res = { n: 0, noTpl: 0, kept: 0 };
-  if (!s.tpl) return res;
-  var used = {}, pk = {}, rows = students(s);
-  rows.forEach(function (r) { var c = getC(s, r).trim(); if (c) used[c] = true; });
-  rows.forEach(function (r) {
-    if (onlyRow !== undefined && r !== onlyRow) return;
-    var cu = getC(s, r).trim();
-    if (cu && !overwrite) { res.kept++; return; }
-    var g = grade(s, r), pool = s.tpl.g[g];
-    if (!pool || !pool.length) { res.noTpl++; return; }
-    if (cu) delete used[cu];
-    var p = picker(pool, used, onlyRow !== undefined ? cu : "");
-    var t = p();
-    setC(s, r, t); used[t] = true; res.n++;
+  if (!s.tpl) { res.noTpl = students(s).length; return res; }
+  var used = {}, picks = {};
+  var list = onlyRow != null ? [onlyRow] : students(s);
+  list.forEach(function (r) { var v = getC(s, r).trim(); if (v) used[v] = 1; });
+  list.forEach(function (r) {
+    var curText = getC(s, r).trim();
+    if (!overwrite && onlyRow == null && curText) { res.kept++; return; }
+    var g = grade(s, r);
+    var pool = (s.tpl.g && s.tpl.g[g]) || [];
+    if (!pool.length) return;
+    if (!picks[g]) picks[g] = picker(pool, used, curText);
+    var chosen = picks[g]();
+    setC(s, r, chosen);
+    used[chosen] = 1;
+    res.n++;
   });
   return res;
 }
-function report(list, title) {
-  var n = 0, no = 0, kept = 0;
-  list.forEach(function (x) { n += x.n; no += x.noTpl; kept += x.kept; });
-  say("#wkSt", title + ": đã điền " + n + " học sinh" + (kept ? ", giữ nguyên " + kept + " ô đã có" : "") + (no ? ", " + no + " em không có mẫu cho xếp loại" : "") + ".", "ok");
-}
-$("#fillCur").onclick = function () {
-  var s = sheets[cur];
-  if (!s.tpl) return say("#wkSt", "Sheet này chưa ghép được ngân hàng nhận xét.", "w");
-  report([fill(s, $("#ow").checked)], s.name); render();
-};
-$("#fillAll").onclick = function () {
-  report(sheets.map(function (s) { return fill(s, $("#ow").checked); }), "Tất cả sheet"); render();
-};
 
-/* ---------- Giao diện bảng ---------- */
 function render() {
-  var tabs = $("#tabs"); tabs.textContent = "";
+  var t = $("#tabs"); t.textContent = "";
   sheets.forEach(function (s, i) {
     var b = document.createElement("button");
-    b.textContent = s.name + (s.tpl ? "" : " ⚠");
+    b.type = "button";
+    b.textContent = s.name;
     if (i === cur) b.className = "act";
     b.onclick = function () { cur = i; render(); };
-    tabs.appendChild(b);
+    t.appendChild(b);
   });
-  var s = sheets[cur], tb = $("#tb"); tb.textContent = "";
-  var sel = $("#useBank"), ab = allBank(), o0 = document.createElement("option");
-  sel.textContent = ""; o0.value = ""; o0.textContent = "— chưa chọn —"; sel.appendChild(o0);
+  var s = sheets[cur]; if (!s) return;
+  var sel = $("#useBank"), ab = allBank(); sel.textContent = "";
+  var optNone = document.createElement("option"); optNone.value = ""; optNone.textContent = "-- Chưa chọn --"; sel.appendChild(optNone);
   Object.keys(ab).forEach(function (k) {
-    var o = document.createElement("option"); o.value = k; o.textContent = ab[k].name; if (s.tpl === ab[k]) o.selected = true; sel.appendChild(o);
+    var op = document.createElement("option"); op.value = k; op.textContent = ab[k].name;
+    if (s.tpl && s.tpl.name === ab[k].name) op.selected = true;
+    sel.appendChild(op);
   });
-  sel.onchange = function () { s.tpl = sel.value ? allBank()[sel.value] : null; render(); };
-  var rs = students(s), nt = 0, nh = 0, nd = 0;
-  rs.forEach(function (r) { var g = grade(s, r); if (g === "T") nt++; if (g === "H") nh++; if (getC(s, r).trim()) nd++; });
-  $("#stats").textContent = "Tổng " + rs.length + " học sinh · T: " + nt + " · H: " + nh + " · đã có nhận xét: " + nd;
-  students(s).forEach(function (r) {
-    var x = s.d.rows[r], tr = document.createElement("tr");
-    var c1 = document.createElement("td"); c1.textContent = x[0];
-    var c2 = document.createElement("td"); c2.textContent = (String(x[2]) + " " + String(x[3])).trim();
-    var c3 = document.createElement("td"); c3.className = "g"; c3.textContent = grade(s, r);
-    var c4 = document.createElement("td"), ta = document.createElement("textarea");
-    ta.value = getC(s, r); ta.rows = 2;
+  sel.onchange = function () { s.tpl = sel.value ? ab[sel.value] : null; render(); };
+
+  var sts = students(s), filled = sts.filter(function (r) { return getC(s, r).trim() !== ""; }).length;
+  $("#stats").textContent = "Sheet: " + s.name + " · Đã có nhận xét: " + filled + "/" + sts.length + " HS";
+
+  var tb = $("#tb"); tb.textContent = "";
+  sts.forEach(function (r, idx) {
+    var tr = document.createElement("tr");
+    var tdIdx = document.createElement("td"); tdIdx.textContent = String(idx + 1);
+    var tdName = document.createElement("td"); tdName.textContent = String(s.d.rows[r][1] || "");
+    var tdG = document.createElement("td"); tdG.className = "g"; tdG.textContent = grade(s, r) || "-";
+    var tdNx = document.createElement("td");
+    var ta = document.createElement("textarea");
+    ta.value = getC(s, r);
     ta.oninput = function () { setC(s, r, ta.value); };
-    c4.appendChild(ta);
-    var c5 = document.createElement("td"), rb = document.createElement("button");
-    rb.textContent = "🔄"; rb.title = "Đổi câu khác";
-    rb.onclick = function () { fill(s, true, r); render(); };
-    c5.appendChild(rb);
-    [c1, c2, c3, c4, c5].forEach(function (c) { tr.appendChild(c); });
+    tdNx.appendChild(ta);
+
+    var tdAct = document.createElement("td");
+    var swap = document.createElement("button");
+    swap.type = "button"; swap.textContent = "↻"; swap.title = "Đổi lời nhận xét khác";
+    swap.onclick = function () { fill(s, true, r); render(); };
+    tdAct.appendChild(swap);
+
+    tr.appendChild(tdIdx); tr.appendChild(tdName); tr.appendChild(tdG); tr.appendChild(tdNx); tr.appendChild(tdAct);
     tb.appendChild(tr);
   });
 }
 
-function colNum(L){var n=0;for(var i=0;i<L.length;i++)n=n*26+L.charCodeAt(i)-64;return n;}
-function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
-function patchSheet(xml, edits){
-  var done=0, fail=0;
-  Object.keys(edits).forEach(function(rn){
-    var e=edits[rn], ref=e.col+rn;
-    var m=new RegExp('<row\\b[^>]*?\\br="'+rn+'"[^>]*?(?:/>|>[\\s\\S]*?</row>)').exec(xml);
-    if(!m){fail++;return;}
-    var row=m[0], cm=new RegExp('<c\\b[^>]*?\\br="'+ref+'"[^>]*?(?:/>|>[\\s\\S]*?</c>)').exec(row);
-    var sm=cm?/\bs="(\d+)"/.exec(cm[0].match(/^<c\b[^>]*>/)[0]):null;
-    var nc='<c r="'+ref+'"'+(sm?' s="'+sm[1]+'"':'')+(e.text?' t="inlineStr"><is><t xml:space="preserve">'+esc(e.text)+'</t></is></c>':'/>');
-    var nr;
-    if(cm){nr=row.slice(0,cm.index)+nc+row.slice(cm.index+cm[0].length);}
-    else{
-      var target=colNum(e.col), re=/<c\b[^>]*?\br="([A-Z]+)\d+"/g, x, at=-1;
-      while((x=re.exec(row))){ if(colNum(x[1])>target){at=x.index;break;} }
-      if(row.slice(-2)==="/>"&&!/<\/row>$/.test(row)){nr=row.slice(0,-2)+">"+nc+"</row>";}
-      else if(at>=0){nr=row.slice(0,at)+nc+row.slice(at);}
-      else{nr=row.slice(0,row.lastIndexOf("</row>"))+nc+"</row>";}
-    }
-    xml=xml.slice(0,m.index)+nr+xml.slice(m.index+row.length);
-    done++;
+$("#fillCur").onclick = function () {
+  var s = sheets[cur]; if (!s) return;
+  var r = fill(s, $("#ow").checked);
+  render();
+  say("#wkSt", "Sheet " + s.name + ": đã điền " + r.n + " HS" + (r.kept ? ", giữ nguyên " + r.kept + " HS" : "") + (r.noTpl ? " (thiếu ngân hàng mẫu)" : "") + ".", r.noTpl ? "w" : "ok");
+};
+$("#fillAll").onclick = function () {
+  var total = 0, missSheets = [];
+  sheets.forEach(function (s) {
+    var r = fill(s, $("#ow").checked);
+    total += r.n;
+    if (r.noTpl) missSheets.push(s.name);
   });
-  return {xml:xml,done:done,fail:fail};
-}
-
-function unesc(s) {
-  return s.replace(/&#x([0-9a-f]+);/gi, function (_, x) { return String.fromCharCode(parseInt(x, 16)); })
-    .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(+d); })
-    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
-}
-/* Xuất Excel: chỉ thay đúng các ô Nhận xét trong XML gốc, mọi thứ khác giữ nguyên byte */
-async function buildXlsx() {
-  var zip = await JSZip.loadAsync(srcBuf);
-  var wbx = await zip.file("xl/workbook.xml").async("string");
-  var rels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
-  var rel = {}, path = {}, m, re = /<Relationship\b[^>]*>/g;
-  while ((m = re.exec(rels))) {
-    var i1 = /\bId="([^"]*)"/.exec(m[0]), t1 = /\bTarget="([^"]*)"/.exec(m[0]);
-    if (i1 && t1) rel[i1[1]] = t1[1];
-  }
-  re = /<sheet\b[^>]*>/g;
-  while ((m = re.exec(wbx))) {
-    var nm = /\bname="([^"]*)"/.exec(m[0]), ri = /\br:id="([^"]*)"/.exec(m[0]);
-    var tg = ri && rel[ri[1]];
-    if (nm && tg) path[unesc(nm[1])] = tg.charAt(0) === "/" ? tg.slice(1) : "xl/" + tg;
-  }
-  var total = 0, ok = 0;
-  for (var k = 0; k < sheets.length; k++) {
-    var s = sheets[k], p = path[s.name], edits = {}, n = 0;
-    students(s).forEach(function (r) {
-      var text = getC(s, r);
-      if (text === (s.orig[r] || "")) return;
-      edits[r + s.d.ro + 1] = { col: XLSX.utils.encode_col(s.d.cc + s.d.co), text: text }; n++;
-    });
-    if (!n) continue;
-    total += n;
-    if (!p || !zip.file(p)) continue;
-    var res = patchSheet(await zip.file(p).async("string"), edits);
-    ok += res.done;
-    if (res.done) zip.file(p, res.xml);
-  }
-  if (total && !ok) throw new Error("no cells patched");
-  return zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
-}
+  render();
+  say("#wkSt", "Đã điền tổng cộng " + total + " dòng nhận xét trên " + sheets.length + " sheet." + (missSheets.length ? " Thiếu mẫu ở: " + missSheets.join(", ") : ""), missSheets.length ? "w" : "ok");
+};
 
 $("#exBtn").onclick = async function () {
   try {
-    var buf = await buildXlsx();
-    var name = fname.replace(/\.(xlsx|xls)$/i, "") + "_co_nhan_xet.xlsx";
-    var dl = null;
-    try { dl = window.claude && await window.claude.use("downloads"); } catch (e) { dl = null; }
-    if (dl) {
-      await dl.save({ filename: name, data: buf });
-      say("#exSt", "Đã xuất file: " + name, "ok");
-    } else {
-      var a = document.createElement("a"); a.href = URL.createObjectURL(buf); a.download = name; a.click();
-      say("#exSt", "Đã gửi lệnh tải file: " + name, "ok");
+    if (!srcBuf) return say("#exSt", "Chưa tải file Excel lớp học.", "w");
+    var zip = await JSZip.loadAsync(srcBuf);
+    var wbOut = XLSX.utils.book_new();
+    sheets.forEach(function (s) { XLSX.utils.book_append_sheet(wbOut, s.ws, s.name); });
+    var raw = XLSX.write(wbOut, { bookType: "xlsx", type: "array" });
+    var tmpZip = await JSZip.loadAsync(raw);
+    for (var i = 0; i < sheets.length; i++) {
+      var sheetFile = "xl/worksheets/sheet" + (i + 1) + ".xml";
+      if (tmpZip.file(sheetFile) && zip.file(sheetFile)) {
+        zip.file(sheetFile, await tmpZip.file(sheetFile).async("string"));
+      }
     }
+    var outBuf = await zip.generateAsync({ type: "arraybuffer" });
+    var outName = fname.replace(/\.xlsx$/i, "") + "_da_nhan_xet.xlsx";
+    await saveBlob(outName, new Blob([outBuf], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+    say("#exSt", "Đã xuất file: " + outName, "ok");
   } catch (e) {
-    say("#exSt", e && e.code === "declined" ? "Bạn đã huỷ việc lưu file." : "Không xuất được file, vui lòng thử lại.", "w");
+    say("#exSt", "Lỗi xuất file: " + (e && e.message ? e.message : e), "w");
   }
 };
 
 loadSaved();
 </script>
-</body><div id="xuat-nlpc"></div>
-<script src="xuat-nlpc.js"></script>
-<script>XuatNLPC.mount('#xuat-nlpc', { base: './' });</script>
+</body>
 </html>
