@@ -16,8 +16,6 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 .hero h1{margin:0 0 6px;font-size:25px;display:flex;align-items:center;gap:10px}.hero p{margin:0;opacity:.94}
 .flow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .flow span{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.28);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:500}
-
-/* Thanh 2 tab chính trên màn hình tổng */
 .shell-tabs{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:12px;margin-bottom:16px}
 .main-tab{display:flex;align-items:center;justify-content:center;gap:10px;padding:14px 18px;border-radius:16px;border:2px solid var(--bd);background:var(--card);color:var(--tx);font-size:15px;font-weight:700;cursor:pointer;box-shadow:var(--sh);transition:all .16s ease}
 .main-tab:hover{border-color:var(--pri);transform:translateY(-1px)}
@@ -27,14 +25,13 @@ main{max-width:1040px;margin:0 auto;padding:16px}
 .tab-panel{display:none}
 .tab-panel.act{display:block;animation:fadeIn .18s ease}
 @keyframes fadeIn{from{opacity:.5;transform:translateY(3px)}to{opacity:1;transform:none}}
-
 .card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
 .card h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:10px}
 .n{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none}
 .n.gold{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button,.btn{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 15px;cursor:pointer;font-weight:600;transition:transform .08s,box-shadow .15s}
-button:hover,.btn:hover{box-shadow:0 3px 10px rgba(37,99,235,.16);border-color:#93c5fd}button:active,.btn:active{transform:scale(.97)}
+button:hover,.btn:hover{box-shadow:0 3px 10px rgba(37,99,235,.16);border-color:#93c5fd}button:active,.btn:active{transform:scale(.98)}
 button.pri,.btn.pri{background:linear-gradient(135deg,#2563eb,#0284c7);color:#fff;border:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .chip{background:var(--hd);border:1px solid var(--bd);border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
@@ -83,7 +80,6 @@ label{display:inline-flex;gap:6px;align-items:center}.hint{font-size:13px;color:
   </button>
 </nav>
 
-<!-- CỬA SỔ 1: NHẬN XÉT MÔN HỌC VÀ HĐGD -->
 <div id="panel-monhoc" class="tab-panel act">
   <section class="card"><h2><span class="n">1</span> Ngân hàng nhận xét</h2>
   <p class="hint">Đã có sẵn các môn bên dưới. Môn khác (Mỹ thuật, Âm nhạc, Tin học…)? Thêm file ngân hàng của môn đó, app lưu lại trong trình duyệt để dùng lâu dài.</p>
@@ -108,7 +104,6 @@ label{display:inline-flex;gap:6px;align-items:center}.hint{font-size:13px;color:
   <div class="row"><button class="pri" id="exBtn">Xuất file Excel</button></div><div id="exSt" class="st" aria-live="polite"></div></section>
 </div>
 
-<!-- CỬA SỔ 2: NHẬN XÉT NĂNG LỰC, PHẨM CHẤT -->
 <div id="panel-nlpc" class="tab-panel">
   <section class="card">
     <h2><span class="n gold">★</span> Nhận xét Năng lực, phẩm chất (Mẫu 3)</h2>
@@ -136,10 +131,29 @@ label{display:inline-flex;gap:6px;align-items:center}.hint{font-size:13px;color:
       panels.forEach(function (p) {
         p.classList.toggle("act", p.id === target);
       });
+      if (target === "panel-nlpc") mountNlpcSafe();
     });
   });
-  if (window.XuatNLPC && typeof window.XuatNLPC.mount === "function") {
-    window.XuatNLPC.mount("#xuat-nlpc", { base: "./" });
+
+  var mounted = false;
+  function mountNlpcSafe() {
+    if (mounted) return;
+    mounted = true;
+    try {
+      if (window.XuatNLPC && typeof window.XuatNLPC.mount === "function") {
+        window.XuatNLPC.mount("#xuat-nlpc", { base: "./" });
+      } else {
+        var host = document.getElementById("xuat-nlpc");
+        if (host && !host.innerHTML.trim()) {
+          host.innerHTML = "<p class=\"hint\">Chưa phát hiện mô-đun <b>xuat-nlpc.js</b>. Phần <b>Nhận xét môn học và HĐGD</b> vẫn hoạt động bình thường.</p>";
+        }
+      }
+    } catch (err) {
+      var hostErr = document.getElementById("xuat-nlpc");
+      if (hostErr) {
+        hostErr.innerHTML = "<p class=\"st w\">Mô-đun NLPC tạm chưa sẵn sàng: " + (err && err.message ? err.message : err) + "</p>";
+      }
+    }
   }
 })();
 
@@ -160,7 +174,6 @@ function readWb(file, cb) {
   };
   r.readAsArrayBuffer(file);
 }
-/* ---------- Ngân hàng nhận xét ---------- */
 function parseBank(wb) {
   var out = {};
   wb.SheetNames.forEach(function (n) {
@@ -227,7 +240,6 @@ function loadSaved() {
   try { var s = localStorage.getItem(KEY); if (s) bank = JSON.parse(s); } catch (e) { bank = {}; }
   chips();
 }
-/* ---------- Danh sách lớp ---------- */
 function detect(ws) {
   var rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "" });
   for (var r = 0; r < Math.min(rows.length, 25); r++) {
@@ -284,6 +296,207 @@ var drop = $("#drop");
 ["dragover", "dragenter"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("on"); }); });
 ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.remove("on"); }); });
 drop.addEventListener("drop", function (e) { if (e.dataTransfer.files[0]) loadClass(e.dataTransfer.files[0]); });
-/* ---------- Điền nhận xét ---------- */
 function shuffle(a) {
-  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)),
+  for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; }
+  return a;
+}
+function getStudentName(s, r) {
+  var x = s.d.rows[r] || [];
+  if (s.d.nc >= 0) {
+    var v = String(x[s.d.nc] || "").trim();
+    var nextV = String(x[s.d.nc + 1] || "").trim();
+    if (v && nextV && !/^\d+$/.test(v) && !/^\d+$/.test(nextV)) return (v + " " + nextV).trim();
+    if (v && !/^\d{6,}$/.test(v)) return v;
+    if (nextV && !/^\d{6,}$/.test(nextV)) return nextV;
+    if (v) return v;
+  }
+  var splitNm = (String(x[2] || "") + " " + String(x[3] || "")).trim();
+  if (splitNm && !/^\d{6,}$/.test(splitNm)) return splitNm;
+  var c1 = String(x[1] || "").trim();
+  if (c1 && !/^\d{6,}$/.test(c1)) return c1;
+  return splitNm || c1;
+}
+function students(s) {
+  var out = [];
+  for (var r = s.d.hdr + 1; r < s.d.rows.length; r++) {
+    var x = s.d.rows[r];
+    var nm = getStudentName(s, r);
+    if (String(x[0]).trim() === "" && nm === "" && String(x[1]).trim() === "") continue;
+    if (nm === "" && String(x[0]).trim() === "") continue;
+    out.push(r);
+  }
+  return out;
+}
+function getC(s, r) { return String(s.d.rows[r][s.d.cc] || ""); }
+function setC(s, r, text) {
+  s.d.rows[r][s.d.cc] = text;
+  var addr = XLSX.utils.encode_cell({ r: r, c: s.d.cc });
+  s.ws[addr] = { t: "s", v: text };
+  var rg = XLSX.utils.decode_range(s.ws["!ref"] || "A1");
+  if (r > rg.e.r) rg.e.r = r;
+  if (s.d.cc > rg.e.c) rg.e.c = s.d.cc;
+  s.ws["!ref"] = XLSX.utils.encode_range(rg);
+}
+function grade(s, r) { return String(s.d.rows[r][s.d.gc] || "").trim().toUpperCase(); }
+function picker(pool, used, avoid) {
+  var q = shuffle(pool.filter(function (t) { return !used[t] && t !== avoid; }));
+  return function () {
+    if (!q.length) q = shuffle(pool.filter(function (t) { return t !== avoid; }));
+    if (!q.length) q = pool.slice();
+    return q.pop();
+  };
+}
+function fill(s, overwrite, onlyRow) {
+  var res = { n: 0, noTpl: 0, kept: 0 };
+  if (!s.tpl) return res;
+  var used = {}, rows = students(s);
+  rows.forEach(function (r) { var c = getC(s, r).trim(); if (c) used[c] = true; });
+  rows.forEach(function (r) {
+    if (onlyRow !== undefined && r !== onlyRow) return;
+    var cu = getC(s, r).trim();
+    if (cu && !overwrite) { res.kept++; return; }
+    var g = grade(s, r), pool = s.tpl.g[g];
+    if (!pool || !pool.length) { res.noTpl++; return; }
+    if (cu) delete used[cu];
+    var p = picker(pool, used, onlyRow !== undefined ? cu : "");
+    var t = p();
+    setC(s, r, t); used[t] = true; res.n++;
+  });
+  return res;
+}
+function report(list, title) {
+  var n = 0, no = 0, kept = 0;
+  list.forEach(function (x) { n += x.n; no += x.noTpl; kept += x.kept; });
+  say("#wkSt", title + ": đã điền " + n + " học sinh" + (kept ? ", giữ nguyên " + kept + " ô đã có" : "") + (no ? ", " + no + " em không có mẫu cho xếp loại" : "") + ".", "ok");
+}
+$("#fillCur").onclick = function () {
+  var s = sheets[cur];
+  if (!s.tpl) return say("#wkSt", "Sheet này chưa ghép được ngân hàng nhận xét.", "w");
+  report([fill(s, $("#ow").checked)], s.name); render();
+};
+$("#fillAll").onclick = function () {
+  report(sheets.map(function (s) { return fill(s, $("#ow").checked); }), "Tất cả sheet"); render();
+};
+function render() {
+  var tabs = $("#tabs"); tabs.textContent = "";
+  sheets.forEach(function (s, i) {
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = s.name + (s.tpl ? "" : " ⚠");
+    if (i === cur) b.className = "act";
+    b.onclick = function () { cur = i; render(); };
+    tabs.appendChild(b);
+  });
+  var s = sheets[cur], tb = $("#tb"); tb.textContent = "";
+  var sel = $("#useBank"), ab = allBank(), o0 = document.createElement("option");
+  sel.textContent = ""; o0.value = ""; o0.textContent = "— chưa chọn —"; sel.appendChild(o0);
+  Object.keys(ab).forEach(function (k) {
+    var o = document.createElement("option"); o.value = k; o.textContent = ab[k].name; if (s.tpl === ab[k]) o.selected = true; sel.appendChild(o);
+  });
+  sel.onchange = function () { s.tpl = sel.value ? allBank()[sel.value] : null; render(); };
+  var rs = students(s), nt = 0, nh = 0, nd = 0;
+  rs.forEach(function (r) { var g = grade(s, r); if (g === "T") nt++; if (g === "H") nh++; if (getC(s, r).trim()) nd++; });
+  $("#stats").textContent = "Tổng " + rs.length + " học sinh · T: " + nt + " · H: " + nh + " · đã có nhận xét: " + nd;
+  rs.forEach(function (r) {
+    var x = s.d.rows[r], tr = document.createElement("tr");
+    var c1 = document.createElement("td"); c1.textContent = x[0];
+    var c2 = document.createElement("td"); c2.textContent = getStudentName(s, r);
+    var c3 = document.createElement("td"); c3.className = "g"; c3.textContent = grade(s, r);
+    var c4 = document.createElement("td"), ta = document.createElement("textarea");
+    ta.value = getC(s, r); ta.rows = 2;
+    ta.oninput = function () { setC(s, r, ta.value); };
+    c4.appendChild(ta);
+    var c5 = document.createElement("td"), rb = document.createElement("button");
+    rb.type = "button";
+    rb.className = "swap-btn";
+    rb.textContent = "↻"; rb.title = "Đổi câu khác";
+    rb.onclick = function () { fill(s, true, r); render(); };
+    c5.appendChild(rb);
+    [c1, c2, c3, c4, c5].forEach(function (c) { tr.appendChild(c); });
+    tb.appendChild(tr);
+  });
+}
+function colNum(L){var n=0;for(var i=0;i<L.length;i++)n=n*26+L.charCodeAt(i)-64;return n;}
+function esc(t){return String(t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function patchSheet(xml, edits){
+  var done=0, fail=0;
+  Object.keys(edits).forEach(function(rn){
+    var e=edits[rn], ref=e.col+rn;
+    var m=new RegExp('<row\\b[^>]*?\\br="'+rn+'"[^>]*?(?:/>|>[\\s\\S]*?</row>)').exec(xml);
+    if(!m){fail++;return;}
+    var row=m[0], cm=new RegExp('<c\\b[^>]*?\\br="'+ref+'"[^>]*?(?:/>|>[\\s\\S]*?</c>)').exec(row);
+    var sm=cm?/\bs="(\d+)"/.exec(cm[0].match(/^<c\b[^>]*>/)[0]):null;
+    var nc='<c r="'+ref+'"'+(sm?' s="'+sm[1]+'"':'')+(e.text?' t="inlineStr"><is><t xml:space="preserve">'+esc(e.text)+'</t></is></c>':'/>');
+    var nr;
+    if(cm){nr=row.slice(0,cm.index)+nc+row.slice(cm.index+cm[0].length);}
+    else{
+      var target=colNum(e.col), re=/<c\b[^>]*?\br="([A-Z]+)\d+"/g, x, at=-1;
+      while((x=re.exec(row))){ if(colNum(x[1])>target){at=x.index;break;} }
+      if(row.slice(-2)==="/>"&&!/<\/row>$/.test(row)){nr=row.slice(0,-2)+">"+nc+"</row>";}
+      else if(at>=0){nr=row.slice(0,at)+nc+row.slice(at);}
+      else{nr=row.slice(0,row.lastIndexOf("</row>"))+nc+"</row>";}
+    }
+    xml=xml.slice(0,m.index)+nr+xml.slice(m.index+row.length);
+    done++;
+  });
+  return {xml:xml,done:done,fail:fail};
+}
+function unesc(s) {
+  return s.replace(/&#x([0-9a-f]+);/gi, function (_, x) { return String.fromCharCode(parseInt(x, 16)); })
+    .replace(/&#(\d+);/g, function (_, d) { return String.fromCharCode(+d); })
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, "&");
+}
+async function buildXlsx() {
+  var zip = await JSZip.loadAsync(srcBuf);
+  var wbx = await zip.file("xl/workbook.xml").async("string");
+  var rels = await zip.file("xl/_rels/workbook.xml.rels").async("string");
+  var rel = {}, path = {}, m, re = /<Relationship\b[^>]*>/g;
+  while ((m = re.exec(rels))) {
+    var i1 = /\bId="([^"]*)"/.exec(m[0]), t1 = /\bTarget="([^"]*)"/.exec(m[0]);
+    if (i1 && t1) rel[i1[1]] = t1[1];
+  }
+  re = /<sheet\b[^>]*>/g;
+  while ((m = re.exec(wbx))) {
+    var nm = /\bname="([^"]*)"/.exec(m[0]), ri = /\br:id="([^"]*)"/.exec(m[0]);
+    var tg = ri && rel[ri[1]];
+    if (nm && tg) path[unesc(nm[1])] = tg.charAt(0) === "/" ? tg.slice(1) : "xl/" + tg;
+  }
+  var total = 0, ok = 0;
+  for (var k = 0; k < sheets.length; k++) {
+    var s = sheets[k], p = path[s.name], edits = {}, n = 0;
+    students(s).forEach(function (r) {
+      var text = getC(s, r);
+      if (text === (s.orig[r] || "")) return;
+      edits[r + s.d.ro + 1] = { col: XLSX.utils.encode_col(s.d.cc + s.d.co), text: text }; n++;
+    });
+    if (!n) continue;
+    total += n;
+    if (!p || !zip.file(p)) continue;
+    var res = patchSheet(await zip.file(p).async("string"), edits);
+    ok += res.done;
+    if (res.done) zip.file(p, res.xml);
+  }
+  if (total && !ok) throw new Error("no cells patched");
+  return zip.generateAsync({ type: "blob", compression: "DEFLATE", mimeType: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+}
+$("#exBtn").onclick = async function () {
+  try {
+    var buf = await buildXlsx();
+    var name = fname.replace(/\.(xlsx|xls)$/i, "") + "_co_nhan_xet.xlsx";
+    var dl = null;
+    try { dl = window.claude && await window.claude.use("downloads"); } catch (e) { dl = null; }
+    if (dl) {
+      await dl.save({ filename: name, data: buf });
+      say("#exSt", "Đã xuất file: " + name, "ok");
+    } else {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(buf); a.download = name; a.click();
+      say("#exSt", "Đã gửi lệnh tải file: " + name, "ok");
+    }
+  } catch (e) {
+    say("#exSt", e && e.code === "declined" ? "Bạn đã huỷ việc lưu file." : "Không xuất được file, vui lòng thử lại.", "w");
+  }
+};
+loadSaved();
+</script>
+</body>
+</html>
