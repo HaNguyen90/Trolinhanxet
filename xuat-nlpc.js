@@ -1,13 +1,6 @@
 /*! xuat-nlpc.js
- * Đọc "Sổ điểm tổng kết" (mẫu 2, đã có T/Đ) → tự chọn lời nhận xét từ NGÂN HÀNG
- * → điền vào file "Mẫu nhận xét năng lực phẩm chất" (mẫu 3).
- *
- * Nguyên tắc giữ nguyên mẫu: KHÔNG tạo file mới. Chương trình mở chính file mẫu 3
- * (templates/mau3_nhan_xet_nlpc.xlsx), chỉ ghi giá trị vào các ô dữ liệu từ hàng 3 trở đi.
- * Tiêu đề, ô gộp, độ rộng cột, font, tên sheet... giữ nguyên từng byte.
- *
- * Cần: SheetJS (đọc .xls/.xlsx) + JSZip (điền mẫu). Tự tải từ cdnjs nếu trang chưa có.
- * File này chạy được cả trong trình duyệt lẫn Node (để kiểm thử).
+ * - Đọc "Sổ điểm tổng kết" (mẫu 2, đã có T/Đ) → tự chọn lời nhận xét từ NGÂN HÀNG
+ * - Điền cả 3 cột nhận xét chung VÀ lời nhận xét cho từng tiêu chí thành phần vào file mẫu 3.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -16,7 +9,6 @@
   'use strict';
 
   /* ===================== 1. KHAI BÁO TIÊU CHÍ ===================== */
-  // names: các cách viết tên cột (đã chuẩn hóa chữ thường) để khớp theo TÊN, không theo vị trí
   const CRITERIA = [
     { key: 'tuchu',     group: 'nl', names: ['tự chủ và tự học'] },
     { key: 'giaotiep',  group: 'nl', names: ['giao tiếp và hợp tác'] },
@@ -35,11 +27,74 @@
     { key: 'trachnhiem', group: 'pc', names: ['trách nhiệm'] }
   ];
 
-  // Mỗi nhóm: sheet trong ngân hàng + tiêu đề cột "Nhận xét ..." trong mẫu 3
   const GROUPS = {
     nl: { label: 'Năng lực chung',   bank: 'Nhận xét chung về năng lực',     header: 'nhận xét về năng lực' },
     dt: { label: 'Năng lực đặc thù', bank: 'Nhận xét chung về NL đặc thù',   header: 'nhận xét về năng lực đặc thù' },
     pc: { label: 'Phẩm chất',        bank: 'Nhận xét chung về phẩm chất',    header: 'nhận xét về phẩm chất' }
+  };
+
+  // Ngân hàng lời nhận xét cho TỪNG TIÊU CHÍ theo mức T / Đ
+  const CRITERION_BANK = {
+    tuchu: {
+      T: ['Chủ động tự học, tự giác hoàn thành nhiệm vụ.', 'Biết tự quản lý việc học, làm bài nghiêm túc.'],
+      Đ: ['Cần chủ động hơn khi tự học và chuẩn bị bài.', 'Đôi lúc còn chờ nhắc nhở khi thực hiện nhiệm vụ.']
+    },
+    giaotiep: {
+      T: ['Giao tiếp tự tin, hợp tác tốt với bạn trong nhóm.', 'Biết lắng nghe và trao đổi ý kiến rõ ràng.'],
+      Đ: ['Hợp tác được với bạn nhưng cần mạnh dạn phát biểu hơn.', 'Giao tiếp còn hơi rụt rè trong hoạt động nhóm.']
+    },
+    gqvd: {
+      T: ['Biết tìm cách giải quyết vấn đề linh hoạt, sáng tạo.', 'Có ý tưởng hay và vận dụng kiến thức tốt.'],
+      Đ: ['Giải quyết được vấn đề cơ bản, cần sáng tạo thêm.', 'Cần linh hoạt hơn khi gặp tình huống mới.']
+    },
+    ngonngu: {
+      T: ['Đọc lưu loát, diễn đạt mạch lạc, viết đúng chính tả.', 'Sử dụng ngôn ngữ tự tin, trình bày ý rõ ràng.'],
+      Đ: ['Đọc, viết đạt yêu cầu; cần rèn thêm cách diễn đạt.', 'Cần chú ý viết sạch đẹp và chính xác hơn.']
+    },
+    tinhtoan: {
+      T: ['Tính toán nhanh, chính xác; giải toán mạch lạc.', 'Vận dụng tốt kiến thức toán học vào bài tập.'],
+      Đ: ['Thực hiện được các phép tính cơ bản, cần cẩn thận hơn.', 'Cần rèn thêm kĩ năng giải toán có lời văn.']
+    },
+    khoahoc: {
+      T: ['Ham tìm hiểu tự nhiên - xã hội, quan sát tinh tế.', 'Nêu được nhận xét chính xác từ thực tế.'],
+      Đ: ['Nắm được kiến thức cơ bản về tự nhiên và xã hội.', 'Cần tích cực quan sát và liên hệ thực tế nhiều hơn.']
+    },
+    congnghe: {
+      T: ['Thực hành thủ công, kĩ thuật khéo léo, đúng quy trình.', 'Biết giữ gìn dụng cụ và sản phẩm làm ra.'],
+      Đ: ['Hoàn thành được sản phẩm đơn giản theo hướng dẫn.', 'Cần thao tác cẩn thận và khéo léo hơn.']
+    },
+    tinhoc: {
+      T: ['Thao tác máy tính nhanh nhẹn, sử dụng phần mềm tốt.', 'Tuân thủ tốt quy tắc an toàn khi dùng thiết bị.'],
+      Đ: ['Thực hiện được các thao tác cơ bản theo hướng dẫn.', 'Cần rèn thêm kĩ năng sử dụng chuột, bàn phím.']
+    },
+    thammi: {
+      T: ['Có năng khiếu thẩm mĩ, cảm thụ nghệ thuật tốt.', 'Trình bày sản phẩm hài hòa, sáng tạo.'],
+      Đ: ['Hoàn thành sản phẩm mĩ thuật, âm nhạc đúng yêu cầu.', 'Cần mạnh dạn thể hiện cảm xúc và sáng tạo hơn.']
+    },
+    thechat: {
+      T: ['Tham gia tập luyện tích cực, thể lực tốt, nhanh nhẹn.', 'Thực hiện đúng động tác và có tinh thần thể thao.'],
+      Đ: ['Tham gia đầy đủ các hoạt động rèn luyện sức khỏe.', 'Cần cố gắng thêm để động tác dứt khoát hơn.']
+    },
+    yeunuoc: {
+      T: ['Yêu quý quê hương, tự hào về truyền thống tốt đẹp.', 'Tích cực tham gia các hoạt động tập thể, của trường.'],
+      Đ: ['Có ý thức giữ gìn cảnh quan trường lớp sạch đẹp.', 'Cần thể hiện rõ hơn sự hào hứng khi tham gia phong trào.']
+    },
+    nhanai: {
+      T: ['Biết yêu thương, quan tâm, chia sẻ và giúp đỡ bạn bè.', 'Lễ phép với thầy cô, thân thiện với mọi người.'],
+      Đ: ['Hòa đồng với bạn bè, biết tôn trọng người khác.', 'Cần quan tâm và chia sẻ với các bạn nhiều hơn.']
+    },
+    chamchi: {
+      T: ['Chăm chỉ học tập, siêng năng làm việc nhà, việc lớp.', 'Luôn cố gắng vươn lên trong học tập và rèn luyện.'],
+      Đ: ['Có cố gắng trong học tập, làm bài tương đối đầy đủ.', 'Cần chuyên cần và kiên trì hơn nữa.']
+    },
+    trungthuc: {
+      T: ['Trung thực, thật thà, dám nhận lỗi và sửa lỗi.', 'Giữ lời hứa và tôn trọng sự thật.'],
+      Đ: ['Nhìn chung thật thà trong học tập và sinh hoạt.', 'Cần thẳng thắn và tự giác hơn khi mắc lỗi.']
+    },
+    trachnhiem: {
+      T: ['Có tinh thần trách nhiệm cao, giữ gìn đồ dùng cẩn thận.', 'Hoàn thành tốt phần việc được giao.'],
+      Đ: ['Có ý thức thực hiện nhiệm vụ được phân công.', 'Cần nâng cao tính trách nhiệm khi làm việc chung.']
+    }
   };
 
   /* ===================== 2. TIỆN ÍCH ===================== */
@@ -50,7 +105,7 @@
     .replace(/&#x([0-9a-fA-F]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
     .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(+d))
     .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
-  const colToNum = (L) => L.split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0); // A=1
+  const colToNum = (L) => L.split('').reduce((n, ch) => n * 26 + ch.charCodeAt(0) - 64, 0);
   const numToCol = (n) => { let s = ''; while (n > 0) { const m = (n - 1) % 26; s = String.fromCharCode(65 + m) + s; n = Math.floor((n - 1) / 26); } return s; };
 
   function normLevel(v) {
@@ -62,7 +117,6 @@
   }
 
   /* ===================== 3. ĐỌC SỔ ĐIỂM (MẪU 2) ===================== */
-  // rows: mảng 2 chiều (SheetJS: sheet_to_json(ws,{header:1,raw:false,defval:''}))
   function parseSoDiem(rows) {
     let hdr = -1, colOf = {};
     for (let r = 0; r < Math.min(rows.length, 40); r++) {
@@ -73,7 +127,7 @@
       });
       if (cnt >= 10) { hdr = r; colOf = found; break; }
     }
-    if (hdr < 0) throw new Error('Không tìm thấy dòng tiêu đề các cột Năng lực/Phẩm chất. Đây có đúng là sổ điểm tổng kết (mẫu 2) không?');
+    if (hdr < 0) throw new Error('Không tìm thấy dòng tiêu đề các cột Năng lực/Phẩm chất.');
     const missing = CRITERIA.filter((c) => colOf[c.key] == null && !c.optional).map((c) => c.names[0]);
     if (missing.length) throw new Error('Sổ điểm thiếu cột: ' + missing.join(', '));
 
@@ -96,7 +150,7 @@
       if (!ma || !ten) continue;
       const lv = {};
       CRITERIA.forEach((cr) => { if (colOf[cr.key] != null) lv[cr.key] = normLevel(row[colOf[cr.key]]); });
-      students.push({ ma, ten, lv, nx: { nl: '', dt: '', pc: '' } });
+      students.push({ ma, ten, lv, nx: { nl: '', dt: '', pc: '' }, detailNx: {} });
     }
     if (!students.length) throw new Error('Không đọc được học sinh nào dưới dòng tiêu đề.');
 
@@ -107,12 +161,11 @@
     return { title, lop: mClass ? mClass[1] : '', hocKy, students, absent: CRITERIA.filter((c) => colOf[c.key] == null).map((c) => c.key) };
   }
 
-  /* ===================== 4. CHỌN LỜI NHẬN XÉT TỪ NGÂN HÀNG ===================== */
+  /* ===================== 4. CHỌN LỜI NHẬN XÉT ===================== */
   function hashSeed(str) { let h = 2166136261 >>> 0; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return h; }
   function rng(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function shuffle(arr, rnd) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
-  // Lần lượt lấy hết ngân hàng rồi mới xáo lại → mỗi câu dùng ít lặp nhất có thể
   function makePicker(list, rnd) {
     let q = [], last = null;
     return function () {
@@ -124,15 +177,13 @@
     };
   }
 
-  // Mức chung của một nhóm. mode: 'majority' (đa số T → T, còn lại Đ) | 'strict' (tất cả T mới là T)
   function groupLevel(lvls, mode) {
     if (lvls.some((l) => !l)) return { lv: '', why: 'thiếu mức đánh giá' };
-    if (lvls.some((l) => l === 'C')) return { lv: '', why: 'có mức C (ngân hàng chưa có lời nhận xét mức C, thầy/cô tự nhập)' };
+    if (lvls.some((l) => l === 'C')) return { lv: '', why: 'có mức C (thầy/cô tự nhập)' };
     const t = lvls.filter((l) => l === 'T').length, n = lvls.length;
     return { lv: mode === 'strict' ? (t === n ? 'T' : 'Đ') : (t * 2 > n ? 'T' : 'Đ') };
   }
 
-  // Lớp không có cột Tin học / Công nghệ (lớp 1–2): loại các câu nhận xét có nhắc tới hai môn này
   function excludeRe(students) {
     const parts = [];
     if (students.every((s) => !('tinhoc' in s.lv))) parts.push('tin học|máy tính|phần mềm|lập trình');
@@ -140,12 +191,12 @@
     return parts.length ? new RegExp(parts.join('|'), 'i') : null;
   }
 
-  // bank: { "Tên sheet": { T:[...], D:[...] } }
   function buildComments(students, bank, opts) {
     opts = opts || {};
     const mode = opts.mode || 'majority';
     const rnd = rng(hashSeed(String(opts.seed == null ? 'nlpc' : opts.seed)));
-    const pick = {}, warnings = [];
+    const pick = {}, detailPick = {}, warnings = [];
+
     Object.keys(GROUPS).forEach((g) => {
       const b = bank[GROUPS[g].bank];
       if (!b) throw new Error('Ngân hàng thiếu sheet "' + GROUPS[g].bank + '"');
@@ -155,6 +206,17 @@
       if (!T.length || !D.length) throw new Error('Sheet "' + GROUPS[g].bank + '" thiếu lời nhận xét mức T hoặc Đ');
       pick[g] = { 'T': makePicker(T, rnd), 'Đ': makePicker(D, rnd) };
     });
+
+    CRITERIA.forEach((cr) => {
+      const cb = CRITERION_BANK[cr.key];
+      if (cb) {
+        detailPick[cr.key] = {
+          'T': makePicker(cb.T || [], rnd),
+          'Đ': makePicker(cb['Đ'] || cb.D || [], rnd)
+        };
+      }
+    });
+
     students.forEach((s) => {
       Object.keys(GROUPS).forEach((g) => {
         const lvls = CRITERIA.filter((c) => c.group === g && c.key in s.lv).map((c) => s.lv[c.key]);
@@ -162,11 +224,20 @@
         if (!r.lv) { s.nx[g] = ''; warnings.push(s.ten + ' – ' + GROUPS[g].label + ': ' + r.why); }
         else s.nx[g] = pick[g][r.lv]();
       });
+
+      s.detailNx = {};
+      CRITERIA.forEach((cr) => {
+        const lv = s.lv[cr.key];
+        if ((lv === 'T' || lv === 'Đ') && detailPick[cr.key]) {
+          s.detailNx[cr.key] = detailPick[cr.key][lv]();
+        } else {
+          s.detailNx[cr.key] = lv || '';
+        }
+      });
     });
     return warnings;
   }
 
-  // Đọc ngân hàng từ file .xlsx (cùng cấu trúc file ngân hàng thầy/cô đã làm): cột B = lời nhận xét, cột C = mức
   function bankFromWorkbook(XLSX, wb) {
     const bank = {};
     wb.SheetNames.forEach((name) => {
@@ -182,19 +253,17 @@
     return bank;
   }
 
-  /* ===================== 5. ĐIỀN VÀO FILE MẪU 3 (GIỮ NGUYÊN MẪU) ===================== */
+  /* ===================== 5. ĐIỀN VÀO FILE MẪU 3 ===================== */
   async function fillTemplate(JSZip, templateBuf, students, hocKy) {
     const zip = await JSZip.loadAsync(templateBuf);
     const sheetPath = 'xl/worksheets/sheet1.xml', sstPath = 'xl/sharedStrings.xml';
-    if (!zip.file(sheetPath) || !zip.file(sstPath)) throw new Error('File mẫu 3 không đúng cấu trúc (thiếu sheet1 hoặc sharedStrings).');
+    if (!zip.file(sheetPath) || !zip.file(sstPath)) throw new Error('File mẫu 3 không đúng cấu trúc.');
     let sheet = await zip.file(sheetPath).async('string');
     const sst = await zip.file(sstPath).async('string');
 
-    // --- shared strings cũ
     const oldSi = sst.match(/<si>[\s\S]*?<\/si>|<si\/>/g) || [];
     const oldText = oldSi.map((x) => unescXml((x.match(/<t[^>]*>([\s\S]*?)<\/t>/g) || []).map((t) => t.replace(/<[^>]+>/g, '')).join('')));
 
-    // --- tách sheetData
     const sdMatch = /<sheetData>([\s\S]*)<\/sheetData>/.exec(sheet);
     if (!sdMatch) throw new Error('Không tìm thấy sheetData trong file mẫu.');
     const rowsXml = sdMatch[1].match(/<row r="\d+"[^>]*>[\s\S]*?<\/row>|<row r="\d+"[^>]*\/>/g) || [];
@@ -203,7 +272,6 @@
     const row3 = rowsXml.find((x) => rowNo(x) === 3);
     if (headRows.length < 2 || !row3) throw new Error('File mẫu 3 phải có 2 dòng tiêu đề và ít nhất 1 dòng học sinh mẫu.');
 
-    // --- đọc tiêu đề hàng 2 để biết cột nào là tiêu chí nào / cột nhận xét nào (khớp theo TÊN)
     const colKey = {}, colGroup = {};
     const cellRe = /<c r="([A-Z]+)(\d+)"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
     let m;
@@ -218,7 +286,6 @@
     const missCols = CRITERIA.filter((c) => students.some((s) => c.key in s.lv) && !Object.values(colKey).includes(c.key)).map((c) => c.names[0]);
     if (missCols.length || Object.keys(colGroup).length < 3) throw new Error('File mẫu 3 thiếu cột: ' + (missCols.join(', ') || 'Nhận xét'));
 
-    // --- style: lấy đúng style của ô mẫu (A–D từ hàng 3; E→ từ style mặc định của cột)
     const rowStyle = {};
     cellRe.lastIndex = 0;
     while ((m = cellRe.exec(row3)) !== null) { const s = /\ss="(\d+)"/.exec(m[3]); rowStyle[m[1]] = s ? s[1] : '0'; }
@@ -232,7 +299,6 @@
     const lastCol = dimMatch ? dimMatch[1] : 'V';
     const lastColNum = colToNum(lastCol);
 
-    // --- dựng sharedStrings mới (chỉ giữ chuỗi tiêu đề của mẫu; không để sót tên học sinh cũ)
     const newSi = [], keepMap = {}, textMap = {};
     let refCount = 0;
     const keepOld = (i) => { if (keepMap[i] == null) { newSi.push(oldSi[i]); keepMap[i] = newSi.length - 1; } return keepMap[i]; };
@@ -250,14 +316,13 @@
       for (let n = 5; n <= lastColNum; n++) {
         const L = numToCol(n);
         let val = '';
-        if (colKey[L]) val = s.lv[colKey[L]] || '';
+        if (colKey[L]) val = (s.detailNx && s.detailNx[colKey[L]]) || s.lv[colKey[L]] || '';
         else if (colGroup[L]) val = s.nx[colGroup[L]] || '';
         if (val) cells += cellE(L, r, val);
       }
       body += '<row r="' + r + '"' + rowAttrs + '>' + cells + '</row>';
     });
 
-    // --- ghi lại
     sheet = sheet.replace(/<sheetData>[\s\S]*<\/sheetData>/, () => '<sheetData>' + headXml + body + '</sheetData>')
                  .replace(/<dimension ref="A1:[A-Z]+\d+"\/>/, '<dimension ref="A1:' + lastCol + (2 + students.length) + '"/>');
     const sstHead = /<sst [^>]*>/.exec(sst)[0].replace(/count="\d+"/, 'count="' + refCount + '"').replace(/uniqueCount="\d+"/, 'uniqueCount="' + newSi.length + '"');
@@ -290,8 +355,7 @@
     if (!host) { console.warn('XuatNLPC: không thấy vùng hiển thị', selector); return; }
     const base = opts.base || './';
     const bankUrl = opts.bankUrl || base + 'ngan_hang_nhan_xet.json';
-  const templateUrl = opts.templateUrl || base + 'mau3_nhan_xet_nlpc.xlsx';
- // Mẫu 3 riêng cho lớp 1–2 (không có cột Công nghệ, Tin học). Chưa có file này thì dùng mẫu chung.
+    const templateUrl = opts.templateUrl || base + 'mau3_nhan_xet_nlpc.xlsx';
     const templateUrl12 = opts.templateUrl12 || base + 'templates/mau3_nhan_xet_nlpc_lop1-2.xlsx';
     const st = { bank: null, templateBuf: null, tpl: null, note: '', data: null, seed: 1, mode: 'majority', hocKy: '', warnings: [] };
 
@@ -331,7 +395,7 @@
       });
       $('#xn-prev').innerHTML = h + '</tbody></table></div>';
     }
-    // Lớp 1–2: thử tải mẫu riêng; nếu chưa có (404 hoặc trang trả về không phải file zip) thì dùng mẫu chung
+
     async function pickTemplate(lop12) {
       st.note = '';
       if (!lop12) return st.templateBuf;
@@ -341,11 +405,11 @@
           const b = await r.arrayBuffer(), u = new Uint8Array(b);
           if (u[0] === 0x50 && u[1] === 0x4B) return b;
         }
-      } catch (e) { /* bỏ qua, dùng mẫu chung */ }
-      st.note = '<br>Sổ điểm không có cột Công nghệ, Tin học (lớp 1–2): hai cột này để trống và các câu nhận xét nhắc tới hai môn đó đã được loại ra. ' +
-        'Nếu mẫu 3 lớp 1–2 của phần mềm không có hai cột này, hãy thêm file templates/mau3_nhan_xet_nlpc_lop1-2.xlsx, app sẽ tự dùng.';
+      } catch (e) {}
+      st.note = '<br>Sổ điểm không có cột Công nghệ, Tin học (lớp 1–2): các câu nhận xét nhắc tới hai môn đó đã được loại ra.';
       return st.templateBuf;
     }
+
     function regenerate() {
       st.warnings = buildComments(st.data.students, st.bank, { seed: (st.data.lop || '') + '#' + st.seed, mode: st.mode });
       const wa = st.warnings.length ? '<br>Lưu ý (ô nhận xét để trống, cần tự nhập):<br>' + st.warnings.map(esc).join('<br>') : '';
