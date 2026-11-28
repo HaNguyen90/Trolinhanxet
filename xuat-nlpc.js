@@ -289,9 +289,9 @@
     const host = typeof selector === 'string' ? document.querySelector(selector) : selector;
     if (!host) { console.warn('XuatNLPC: không thấy vùng hiển thị', selector); return; }
     const base = opts.base || './';
-    const bankUrl = opts.bankUrl || base + 'data/ngan_hang_nhan_xet.json';
-    const templateUrl = opts.templateUrl || base + 'templates/mau3_nhan_xet_nlpc.xlsx';
-    // Mẫu 3 riêng cho lớp 1–2 (không có cột Công nghệ, Tin học). Chưa có file này thì dùng mẫu chung.
+    const bankUrl = opts.bankUrl || base + 'ngan_hang_nhan_xet.json';
+  const templateUrl = opts.templateUrl || base + 'mau3_nhan_xet_nlpc.xlsx';
+ // Mẫu 3 riêng cho lớp 1–2 (không có cột Công nghệ, Tin học). Chưa có file này thì dùng mẫu chung.
     const templateUrl12 = opts.templateUrl12 || base + 'templates/mau3_nhan_xet_nlpc_lop1-2.xlsx';
     const st = { bank: null, templateBuf: null, tpl: null, note: '', data: null, seed: 1, mode: 'majority', hocKy: '', warnings: [] };
 
